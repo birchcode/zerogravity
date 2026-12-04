@@ -1,0 +1,3093 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>try{var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){document.querySelector('meta[name="color-scheme"]').content=s;document.documentElement.dataset.scheme=s;}}catch(e){}</script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ZeroGravity">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)">
+  <title>ZeroGravity</title>
+  <style>:root {
+  color-scheme: light dark;
+
+  /* Light palette (crisp Google / X light) */
+  --zg-bg-light: #ffffff;
+  --zg-surface-light: #f7f9f9;
+  --zg-surface-2-light: #eff3f4;
+  --zg-media-bg-light: #f1f3f4;
+  --zg-border-light: rgba(15, 20, 25, 0.09);
+  --zg-text-light: #0f1419;
+  --zg-text-2-light: #536471;
+  --zg-text-3-light: #71767b;
+  --zg-accent-light: #1a73e8;
+  --zg-accent-soft-light: rgba(26, 115, 232, 0.1);
+  --zg-shadow-light: 0 12px 36px rgba(15, 20, 25, 0.14);
+
+  /* Dark palette (deep X / Material 3 dark) */
+  --zg-bg-dark: #000000;
+  --zg-surface-dark: #16181c;
+  --zg-surface-2-dark: #202327;
+  --zg-media-bg-dark: #111317;
+  --zg-border-dark: rgba(239, 243, 244, 0.13);
+  --zg-text-dark: #e7e9ea;
+  --zg-text-2-dark: #8b9198;
+  --zg-text-3-dark: #636970;
+  --zg-accent-dark: #8ab4f8;
+  --zg-accent-soft-dark: rgba(138, 180, 248, 0.15);
+  --zg-shadow-dark: 0 16px 48px rgba(0, 0, 0, 0.65);
+
+  --zg-live: #34a853;
+  --zg-star: #fbbc04;
+  --zg-danger: #ea4335;
+
+  /* Default (fallback before light-dark) */
+  --zg-bg: var(--zg-bg-light);
+  --zg-surface: var(--zg-surface-light);
+  --zg-surface-2: var(--zg-surface-2-light);
+  --zg-media-bg: var(--zg-media-bg-light);
+  --zg-border: var(--zg-border-light);
+  --zg-text: var(--zg-text-light);
+  --zg-text-2: var(--zg-text-2-light);
+  --zg-text-3: var(--zg-text-3-light);
+  --zg-accent: var(--zg-accent-light);
+  --zg-accent-soft: var(--zg-accent-soft-light);
+  --zg-shadow: var(--zg-shadow-light);
+
+  --zg-font: var(--font-sans, "Google Sans Text", "Google Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif);
+  --zg-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  accent-color: var(--zg-accent);
+  scrollbar-color: var(--zg-border) transparent;
+}
+
+/* Reflect <meta name="color-scheme"> override back into CSS color-scheme */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zg-bg: var(--zg-bg-dark);
+    --zg-surface: var(--zg-surface-dark);
+    --zg-surface-2: var(--zg-surface-2-dark);
+    --zg-media-bg: var(--zg-media-bg-dark);
+    --zg-border: var(--zg-border-dark);
+    --zg-text: var(--zg-text-dark);
+    --zg-text-2: var(--zg-text-2-dark);
+    --zg-text-3: var(--zg-text-3-dark);
+    --zg-accent: var(--zg-accent-dark);
+    --zg-accent-soft: var(--zg-accent-soft-dark);
+    --zg-shadow: var(--zg-shadow-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --zg-bg: light-dark(var(--zg-bg-light), var(--zg-bg-dark));
+    --zg-surface: light-dark(var(--zg-surface-light), var(--zg-surface-dark));
+    --zg-surface-2: light-dark(var(--zg-surface-2-light), var(--zg-surface-2-dark));
+    --zg-media-bg: light-dark(var(--zg-media-bg-light), var(--zg-media-bg-dark));
+    --zg-border: light-dark(var(--zg-border-light), var(--zg-border-dark));
+    --zg-text: light-dark(var(--zg-text-light), var(--zg-text-dark));
+    --zg-text-2: light-dark(var(--zg-text-2-light), var(--zg-text-2-dark));
+    --zg-text-3: light-dark(var(--zg-text-3-light), var(--zg-text-3-dark));
+    --zg-accent: light-dark(var(--zg-accent-light), var(--zg-accent-dark));
+    --zg-accent-soft: light-dark(var(--zg-accent-soft-light), var(--zg-accent-soft-dark));
+    --zg-shadow: light-dark(var(--zg-shadow-light), var(--zg-shadow-dark));
+  }
+}
+
+/* When embedded in Antigravity in System mode, blend smoothly with host variables */
+:root[data-host-theme="auto"] {
+  --zg-bg: var(--color-background-primary, light-dark(var(--zg-bg-light), var(--zg-bg-dark)));
+  --zg-surface: var(--color-background-secondary, light-dark(var(--zg-surface-light), var(--zg-surface-dark)));
+  --zg-surface-2: var(--color-background-tertiary, light-dark(var(--zg-surface-2-light), var(--zg-surface-2-dark)));
+  --zg-border: var(--color-border-primary, light-dark(var(--zg-border-light), var(--zg-border-dark)));
+  --zg-text: var(--color-text-primary, light-dark(var(--zg-text-light), var(--zg-text-dark)));
+  --zg-text-2: var(--color-text-secondary, light-dark(var(--zg-text-2-light), var(--zg-text-2-dark)));
+}
+
+/* Fallback explicit pin for browsers without :has() or light-dark() */
+:root[data-scheme="light"] {
+  color-scheme: light;
+  --zg-bg: var(--zg-bg-light);
+  --zg-surface: var(--zg-surface-light);
+  --zg-surface-2: var(--zg-surface-2-light);
+  --zg-media-bg: var(--zg-media-bg-light);
+  --zg-border: var(--zg-border-light);
+  --zg-text: var(--zg-text-light);
+  --zg-text-2: var(--zg-text-2-light);
+  --zg-text-3: var(--zg-text-3-light);
+  --zg-accent: var(--zg-accent-light);
+  --zg-accent-soft: var(--zg-accent-soft-light);
+  --zg-shadow: var(--zg-shadow-light);
+}
+
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --zg-bg: var(--zg-bg-dark);
+  --zg-surface: var(--zg-surface-dark);
+  --zg-surface-2: var(--zg-surface-2-dark);
+  --zg-media-bg: var(--zg-media-bg-dark);
+  --zg-border: var(--zg-border-dark);
+  --zg-text: var(--zg-text-dark);
+  --zg-text-2: var(--zg-text-2-dark);
+  --zg-text-3: var(--zg-text-3-dark);
+  --zg-accent: var(--zg-accent-dark);
+  --zg-accent-soft: var(--zg-accent-soft-dark);
+  --zg-shadow: var(--zg-shadow-dark);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-block-size: 100dvb;
+  background: var(--zg-bg);
+  color: var(--zg-text);
+  font-family: var(--zg-font);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  scrollbar-gutter: stable;
+}
+
+img, video, svg {
+  display: block;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* X / Twitter Centered Timeline Column */
+.zg-shell {
+  container: shell / inline-size;
+  min-block-size: 100dvb;
+  display: flex;
+  justify-content: center;
+}
+
+.zg-column {
+  inline-size: min(100%, 620px);
+  min-block-size: 100dvb;
+  display: flex;
+  flex-direction: column;
+  border-inline: 1px solid var(--zg-border);
+}
+
+@container shell (inline-size <= 624px) {
+  .zg-column {
+    border-inline: 0;
+  }
+}
+
+/* Frosted Sticky Timeline Header */
+.zg-topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--zg-bg) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-block-end: 1px solid var(--zg-border);
+}
+
+.zg-header-row {
+  block-size: 54px;
+  padding-inline: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.zg-brand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--zg-text);
+  flex-shrink: 0;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  transition: background 120ms ease;
+}
+
+.zg-brand:hover {
+  background: var(--zg-surface-2);
+}
+
+.zg-brand .zg-live-dot {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-end: 4px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--zg-live);
+  border: 1.5px solid var(--zg-bg);
+}
+
+.zg-brand .zg-live-dot.offline {
+  background: var(--zg-text-3);
+  opacity: 0.65;
+}
+
+.zg-brand .zg-live-dot.scanning {
+  background: var(--zg-accent);
+  animation: zg-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes zg-blink {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zg-live-dot.scanning { animation: none; }
+}
+
+/* Expandable Search */
+.zg-search-bar {
+  display: none;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  margin-inline-start: 0.35rem;
+}
+
+.zg-header-row.searching .zg-search-bar {
+  display: flex;
+}
+
+.zg-header-row.searching .zg-proj-trigger {
+  display: none;
+}
+
+.zg-search-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 0.88rem;
+  color: var(--zg-text);
+}
+
+.zg-search-input::placeholder {
+  color: var(--zg-text-2);
+}
+
+.zg-header-right {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Polished Project Switcher Pill */
+.zg-proj-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.44rem;
+  padding: 0.32rem 0.68rem 0.32rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  color: var(--zg-text);
+  font-size: 0.8rem;
+  font-weight: 500;
+  max-inline-size: 160px;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.zg-proj-trigger:hover {
+  background: var(--zg-surface-2);
+}
+
+.zg-proj-trigger.filtered {
+  border-color: color-mix(in srgb, var(--zg-accent) 45%, var(--zg-border));
+  background: var(--zg-accent-soft);
+}
+
+.zg-proj-trigger-dot {
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: clip;
+  display: grid;
+  place-items: center;
+}
+
+.zg-proj-trigger-dot img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.zg-proj-trigger-dot.all {
+  inline-size: 10px;
+  block-size: 10px;
+  background: conic-gradient(from -30deg, #4285f4, #2bb589, #34a853, #fbbc04, #ea4335, #b05ce6, #4285f4);
+}
+
+.zg-proj-trigger-label {
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-circle-btn {
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--zg-text-2);
+  display: grid;
+  place-items: center;
+  position: relative;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.zg-circle-btn:hover {
+  background: var(--zg-surface-2);
+  color: var(--zg-text);
+}
+
+.zg-circle-btn.active {
+  background: var(--zg-accent-soft);
+  color: var(--zg-accent);
+}
+
+.zg-circle-btn .zg-btn-dot {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--zg-live);
+  border: 1.5px solid var(--zg-bg);
+}
+
+/* Equal-Width X-Style Tabs */
+.zg-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.zg-tab {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 0.68rem 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--zg-text-2);
+  text-align: center;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.zg-tab:hover {
+  background: color-mix(in srgb, var(--zg-text) 5%, transparent);
+  color: var(--zg-text);
+}
+
+.zg-tab.active {
+  color: var(--zg-text);
+  font-weight: 600;
+}
+
+.zg-tab.active::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: min(56px, 68%);
+  block-size: 3px;
+  border-radius: 99px;
+  background: var(--zg-accent);
+}
+
+/* X-Style Inline "Show N new posts" Banner (smooth grid-row expand, zero harsh jump) */
+.zg-inline-new-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+}
+
+.zg-inline-new-wrap.visible {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.zg-inline-new-inner {
+  overflow: clip;
+}
+
+.zg-inline-new-btn {
+  inline-size: 100%;
+  border: 0;
+  border-block-end: 1px solid var(--zg-border);
+  background: color-mix(in srgb, var(--zg-accent) 7%, var(--zg-bg));
+  color: var(--zg-accent);
+  padding: 0.72rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background 120ms ease;
+}
+
+.zg-inline-new-btn:hover {
+  background: color-mix(in srgb, var(--zg-accent) 13%, var(--zg-bg));
+}
+
+.zg-mini-avatars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.zg-mini-avatar {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--zg-bg);
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-inline-start: -5px;
+}
+
+.zg-mini-avatar:first-child {
+  margin-inline-start: 0;
+}
+
+/* Floating New Posts Pill (appears only when scrolled down) */
+.zg-new-drops {
+  position: fixed;
+  inset-block-start: 6.8rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%) translateY(-14px);
+  z-index: 30;
+  padding: 0.45rem 0.95rem 0.45rem 0.7rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--zg-accent);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  box-shadow: 0 8px 24px rgba(26, 115, 232, 0.36);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.zg-new-drops.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.zg-new-drops .zg-mini-avatar {
+  border-color: var(--zg-accent);
+}
+
+/* Timeline Feed */
+.zg-main {
+  flex: 1 1 auto;
+}
+
+.zg-feed {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Smooth gentle enter animation ONLY for newly inserted posts */
+@keyframes zg-post-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zg-tweet.zg-entering {
+  animation: zg-post-enter 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zg-tweet.zg-entering { animation: none; }
+  .zg-inline-new-wrap { transition: none; }
+}
+
+/* X / Twitter Post Row */
+.zg-tweet {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0.72rem;
+  padding: 0.85rem 1rem 0.65rem;
+  border-block-end: 1px solid var(--zg-border);
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.zg-tweet:hover {
+  background: color-mix(in srgb, var(--zg-text) 2.2%, transparent);
+}
+
+@container shell (inline-size < 420px) {
+  .zg-header-row {
+    padding-inline: 0.75rem;
+  }
+  .zg-tweet {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 0.78rem 0.75rem 0.6rem;
+  }
+  .zg-proj-trigger {
+    max-inline-size: 112px;
+  }
+}
+
+.zg-avatar {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: #fff;
+  position: relative;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+}
+
+.zg-avatar.has-icon {
+  background: var(--zg-surface) !important;
+  border: 1px solid var(--zg-border);
+}
+
+.zg-avatar-img {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.zg-proj-avatar.has-icon {
+  background: var(--zg-surface) !important;
+  border: 1px solid var(--zg-border);
+}
+
+.zg-mini-avatar.has-icon {
+  background: var(--zg-surface) !important;
+  overflow: clip;
+}
+
+.zg-thread-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.62rem 1rem;
+  border-block-end: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  font-size: 0.84rem;
+}
+
+.zg-thread-banner[hidden] {
+  display: none;
+}
+
+.zg-thread-banner-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-tweet-text-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: start;
+  font-size: 0.93rem;
+  line-height: 1.4;
+  color: var(--zg-text);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: clip;
+}
+
+.zg-tweet-text-btn:hover {
+  color: var(--zg-accent);
+}
+
+@container shell (inline-size < 420px) {
+  .zg-avatar {
+    inline-size: 36px;
+    block-size: 36px;
+    font-size: 0.76rem;
+  }
+}
+
+.zg-avatar-live {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--zg-live);
+  border: 2px solid var(--zg-bg);
+}
+
+.zg-tweet-body {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.zg-author-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.32rem;
+  min-inline-size: 0;
+  line-height: 1.25;
+}
+
+.zg-author-name {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-weight: 700;
+  font-size: 0.93rem;
+  color: var(--zg-text);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.zg-author-name:hover {
+  text-decoration: underline;
+}
+
+.zg-handle {
+  font-size: 0.86rem;
+  color: var(--zg-text-2);
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+  min-inline-size: 0;
+}
+
+.zg-dot-sep {
+  color: var(--zg-text-2);
+  font-size: 0.84rem;
+  flex-shrink: 0;
+}
+
+.zg-time {
+  font-size: 0.85rem;
+  color: var(--zg-text-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.zg-tweet-text {
+  font-size: 0.93rem;
+  line-height: 1.4;
+  color: var(--zg-text);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: clip;
+}
+
+/* X / Twitter Media Collages */
+.zg-media-box {
+  margin-block-start: 0.25rem;
+  border-radius: 16px;
+  overflow: clip;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-media-bg);
+}
+
+.zg-collage {
+  display: grid;
+  gap: 2px;
+  background: var(--zg-bg);
+}
+
+.zg-collage.count-1 {
+  grid-template-columns: 1fr;
+}
+
+.zg-collage.count-1 .zg-photo {
+  max-block-size: 510px;
+}
+
+.zg-collage.count-1 .zg-photo img {
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 510px;
+  object-fit: cover;
+}
+
+.zg-collage.count-2 {
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 16 / 9;
+}
+
+.zg-collage.count-3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 16 / 10;
+}
+
+.zg-collage.count-3 .zg-photo:first-child {
+  grid-row: span 2;
+}
+
+.zg-collage.count-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 16 / 10;
+}
+
+.zg-photo {
+  position: relative;
+  overflow: clip;
+  background: var(--zg-media-bg);
+  cursor: zoom-in;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.zg-collage:not(.count-1) .zg-photo img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.zg-photo img {
+  transition: transform 200ms ease;
+}
+
+.zg-photo:hover img {
+  transform: scale(1.015);
+}
+
+.zg-more-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+
+.zg-video-wrap {
+  position: relative;
+  background: #000;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.zg-video-wrap video {
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 510px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.zg-video-overlay-bar {
+  position: absolute;
+  inset-block-end: 0.55rem;
+  inset-inline: 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.zg-video-pill {
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-video-mute-btn {
+  pointer-events: auto;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.zg-video-mute-btn:hover {
+  background: rgba(25, 28, 34, 0.88);
+  transform: scale(1.06);
+}
+
+.zg-video-mute-btn.unmuted {
+  background: color-mix(in srgb, var(--zg-accent) 85%, #000);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.zg-audio-card {
+  padding: 0.9rem 1rem;
+  background: var(--zg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.zg-audio-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-inline-size: 0;
+}
+
+.zg-audio-play {
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--zg-accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.zg-audio-info {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.zg-audio-name {
+  font-weight: 600;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-audio-sub {
+  font-size: 0.78rem;
+  color: var(--zg-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-waveform {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  block-size: 40px;
+  cursor: pointer;
+}
+
+.zg-wave-bar {
+  flex: 1 1 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--zg-text) 20%, transparent);
+  min-block-size: 4px;
+  transition: background 90ms ease;
+}
+
+.zg-wave-bar.played {
+  background: var(--zg-accent);
+}
+
+.zg-audio-native {
+  inline-size: 100%;
+  block-size: 32px;
+}
+
+/* Quiet Action Row */
+.zg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-inline-size: 320px;
+  margin-block-start: 0.15rem;
+  margin-inline-start: -0.45rem;
+}
+
+.zg-act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: transparent;
+  color: var(--zg-text-2);
+  padding: 0.35rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  text-decoration: none;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.zg-act-btn:hover {
+  color: var(--zg-accent);
+  background: var(--zg-accent-soft);
+}
+
+.zg-act-btn.starred,
+.zg-act-btn.starred:hover {
+  color: var(--zg-star);
+  background: rgba(251, 188, 4, 0.12);
+}
+
+/* Media Grid View */
+.zg-media-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+}
+
+.zg-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: clip;
+  background: var(--zg-media-bg);
+  cursor: pointer;
+}
+
+.zg-tile img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.zg-tile-pill {
+  position: absolute;
+  inset-block-end: 0.4rem;
+  inset-inline-start: 0.4rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.zg-tile-star {
+  position: absolute;
+  inset-block-start: 0.35rem;
+  inset-inline-end: 0.35rem;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.zg-tile:hover .zg-tile-star,
+.zg-tile-star.starred {
+  opacity: 1;
+}
+
+.zg-tile-star.starred {
+  color: var(--zg-star);
+}
+
+.zg-tile-audio {
+  inline-size: 100%;
+  block-size: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--zg-surface);
+  padding: 0.6rem;
+  text-align: center;
+}
+
+.zg-empty {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  color: var(--zg-text-2);
+}
+
+.zg-empty h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--zg-text);
+}
+
+.zg-sentinel {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--zg-text-2);
+  font-size: 0.8rem;
+}
+
+/* Native Modal Dialogs (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  border: 1px solid var(--zg-border);
+  border-radius: 20px;
+  background: var(--zg-bg);
+  color: var(--zg-text);
+  padding: 0;
+  box-shadow: var(--zg-shadow);
+  overflow: clip;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* =========================================================
+   FULL-VIEWPORT X-STYLE MEDIA & VIDEO VIEWER (NO AUTO-ROTATE)
+   ========================================================= */
+dialog.zg-viewer:modal {
+  inline-size: 100dvw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000000;
+  color: #f3f5f8;
+  box-shadow: none;
+}
+
+dialog.zg-viewer::backdrop {
+  background: #000000;
+}
+
+dialog.zg-viewer[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0px;
+  transition: grid-template-columns 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+dialog.zg-viewer[open][data-panel="info"],
+dialog.zg-viewer[open][data-panel="comments"] {
+  grid-template-columns: minmax(0, 1fr) 350px;
+}
+
+.zg-viewer-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  block-size: 100dvh;
+  background: #000;
+  user-select: none;
+}
+
+.zg-viewer-top {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: max(0.85rem, env(safe-area-inset-top)) 0.95rem 1.4rem;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.zg-viewer-top > * {
+  pointer-events: auto;
+}
+
+.zg-viewer-left,
+.zg-viewer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.zg-glass-btn {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(24, 27, 32, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.zg-glass-btn:hover {
+  background: rgba(50, 55, 65, 0.86);
+}
+
+.zg-glass-btn.active {
+  background: rgba(138, 180, 248, 0.28);
+  border-color: rgba(138, 180, 248, 0.6);
+  color: #8ab4f8;
+}
+
+.zg-glass-btn.starred {
+  color: var(--zg-star);
+}
+
+.zg-viewer-counter {
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(24, 27, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-viewer-canvas {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: clip;
+  overscroll-behavior: contain;
+  position: relative;
+}
+
+.zg-viewer-canvas.zoomed {
+  display: block;
+  overflow: auto;
+  padding: 4rem 1rem 8rem;
+  cursor: zoom-out;
+}
+
+.zg-viewer-slide {
+  inline-size: 100%;
+  block-size: 100%;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+}
+
+.zg-viewer-slide.exiting {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.zg-viewer-canvas.zoomed .zg-viewer-slide {
+  display: block;
+  block-size: auto;
+}
+
+.zg-viewer-canvas img {
+  max-inline-size: 100%;
+  max-block-size: 100dvh;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.zg-viewer-canvas.zoomed img {
+  max-inline-size: none;
+  max-block-size: none;
+  margin-inline: auto;
+  cursor: zoom-out;
+}
+
+.zg-viewer-canvas video {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  max-block-size: 100dvh;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.zg-play-hud {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  inline-size: 62px;
+  block-size: 62px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.zg-play-hud.visible {
+  opacity: 1;
+}
+
+.zg-viewer-arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(24, 27, 32, 0.66);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition: background 120ms ease;
+}
+
+.zg-viewer-arrow:hover {
+  background: rgba(50, 55, 65, 0.88);
+}
+
+.zg-viewer-arrow.prev { inset-inline-start: 0.9rem; }
+.zg-viewer-arrow.next { inset-inline-end: 0.9rem; }
+
+/* X-Style Bottom Theater Overlay (Author + Caption + Action Pills + Video Scrubber) */
+.zg-viewer-bottom {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+  padding: 2.2rem 1rem max(0.85rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.68) 65%, transparent 100%);
+  pointer-events: none;
+}
+
+.zg-viewer-bottom > * {
+  pointer-events: auto;
+  max-inline-size: 680px;
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+.zg-v-author {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.zg-v-author-text {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.zg-v-author-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.zg-v-author-handle {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-viewer-caption {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-v-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zg-v-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.zg-v-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.44rem 0.88rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(28, 31, 38, 0.78);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.zg-v-pill:hover {
+  background: rgba(52, 57, 68, 0.9);
+}
+
+.zg-v-pill.active {
+  background: rgba(138, 180, 248, 0.24);
+  border-color: rgba(138, 180, 248, 0.55);
+  color: #8ab4f8;
+}
+
+.zg-v-pill.starred {
+  color: var(--zg-star);
+}
+
+/* X-Style Custom Video Transport & Scrub Bar */
+.zg-v-transport {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-block-start: 0.15rem;
+}
+
+.zg-v-transport[hidden] {
+  display: none;
+}
+
+.zg-scrub-track {
+  position: relative;
+  block-size: 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.zg-scrub-rail {
+  inline-size: 100%;
+  block-size: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: clip;
+  position: relative;
+}
+
+.zg-scrub-track:hover .zg-scrub-rail {
+  block-size: 4px;
+}
+
+.zg-scrub-fill {
+  block-size: 100%;
+  inline-size: 0%;
+  background: #ffffff;
+  border-radius: 99px;
+}
+
+.zg-transport-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.zg-transport-left,
+.zg-transport-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.zg-t-btn {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 0.28rem 0.4rem;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-t-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.zg-t-time {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.84);
+  font-variant-numeric: tabular-nums;
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0.3rem;
+}
+
+.zg-filmstrip {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.1rem 0;
+}
+
+.zg-filmstrip::-webkit-scrollbar {
+  display: none;
+}
+
+.zg-film-thumb {
+  inline-size: 40px;
+  block-size: 40px;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  overflow: clip;
+  border: 2px solid transparent;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 0.58;
+  transition: opacity 120ms ease, border-color 120ms ease;
+}
+
+.zg-film-thumb:hover {
+  opacity: 0.9;
+}
+
+.zg-film-thumb.active {
+  opacity: 1;
+  border-color: #8ab4f8;
+}
+
+.zg-film-thumb img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Collapsible Drawer (Info OR Comments) */
+.zg-viewer-drawer {
+  background: var(--zg-bg);
+  color: var(--zg-text);
+  border-inline-start: 1px solid var(--zg-border);
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+dialog.zg-viewer[data-panel="info"] .zg-viewer-drawer,
+dialog.zg-viewer[data-panel="comments"] .zg-viewer-drawer {
+  opacity: 1;
+}
+
+/* Comments List & Composer */
+.zg-comments-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.zg-comment-card {
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  border-radius: 13px;
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.zg-comment-card.resolved {
+  opacity: 0.62;
+}
+
+.zg-comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  color: var(--zg-text-2);
+}
+
+.zg-comment-ts {
+  border: 0;
+  background: var(--zg-accent-soft);
+  color: var(--zg-accent);
+  padding: 0.1rem 0.42rem;
+  border-radius: 6px;
+  font-family: var(--zg-mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+}
+
+.zg-comment-status {
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--zg-live);
+}
+
+.zg-comment-body {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.zg-comment-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-block-start: 0.15rem;
+}
+
+.zg-comment-foot button {
+  border: 0;
+  background: transparent;
+  color: var(--zg-text-2);
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+}
+
+.zg-comment-foot button:hover {
+  background: var(--zg-surface-2);
+  color: var(--zg-text);
+}
+
+.zg-comment-composer {
+  border-block-start: 1px solid var(--zg-border);
+  padding: 0.75rem 0.9rem max(0.8rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: var(--zg-bg);
+}
+
+.zg-comment-textarea {
+  inline-size: 100%;
+  min-block-size: 62px;
+  max-block-size: 140px;
+  resize: vertical;
+  padding: 0.55rem 0.72rem;
+  border-radius: 12px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  color: var(--zg-text);
+  font: inherit;
+  font-size: 0.86rem;
+  outline: none;
+}
+
+.zg-comment-textarea:focus {
+  border-color: var(--zg-accent);
+}
+
+.zg-composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .zg-viewer-arrow {
+    inline-size: 38px;
+    block-size: 38px;
+  }
+  .zg-viewer-arrow.prev { inset-inline-start: 0.5rem; }
+  .zg-viewer-arrow.next { inset-inline-end: 0.5rem; }
+
+  dialog.zg-viewer[open][data-panel="info"],
+  dialog.zg-viewer[open][data-panel="comments"] {
+    grid-template-columns: 1fr;
+  }
+  dialog.zg-viewer[data-panel="info"] .zg-viewer-drawer,
+  dialog.zg-viewer[data-panel="comments"] .zg-viewer-drawer {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    max-block-size: 68dvh;
+    z-index: 25;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--zg-border);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.zg-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.85rem 1.05rem;
+  border-block-end: 1px solid var(--zg-border);
+}
+
+.zg-modal-head h1 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-lb-body {
+  padding: 0.95rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  font-size: 0.82rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+}
+
+.zg-meta-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem 0.85rem;
+}
+
+.zg-meta-list dt {
+  color: var(--zg-text-2);
+}
+
+.zg-meta-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.zg-lb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.85rem 1.05rem;
+  border-block-start: 1px solid var(--zg-border);
+}
+
+/* Polished Project Picker Modal */
+dialog.zg-project-dialog[open] {
+  inline-size: min(92dvw, 340px);
+  display: flex;
+  flex-direction: column;
+}
+
+.zg-proj-list {
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-block-size: 62dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.zg-proj-item {
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0.6rem 0.7rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: start;
+  transition: background 110ms ease;
+}
+
+.zg-proj-item:hover {
+  background: var(--zg-surface-2);
+}
+
+.zg-proj-item.active {
+  background: var(--zg-accent-soft);
+}
+
+.zg-proj-avatar {
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.zg-proj-avatar.all {
+  background: var(--zg-surface-2);
+  color: var(--zg-text);
+}
+
+.zg-proj-item-info {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.zg-proj-item-name {
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-proj-item.active .zg-proj-item-name {
+  font-weight: 600;
+  color: var(--zg-accent);
+}
+
+.zg-proj-item-meta {
+  font-size: 0.74rem;
+  color: var(--zg-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-proj-check {
+  color: var(--zg-accent);
+  flex-shrink: 0;
+}
+
+/* Options & Share Sheets */
+dialog.zg-sheet[open] {
+  inline-size: min(92dvw, 460px);
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.zg-options-sheet[open] {
+  inline-size: min(92dvw, 350px);
+  display: flex;
+  flex-direction: column;
+}
+
+.zg-sheet-body {
+  padding: 1rem 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.zg-opt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.zg-opt-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--zg-text-2);
+}
+
+.zg-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.22rem;
+  padding: 0.22rem;
+  border-radius: 999px;
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+}
+
+.zg-seg.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.zg-seg button {
+  border: 0;
+  background: transparent;
+  padding: 0.38rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--zg-text-2);
+  white-space: nowrap;
+}
+
+.zg-seg button.active {
+  background: var(--zg-bg);
+  color: var(--zg-text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+
+.zg-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.36rem 0;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.zg-check-row span:last-of-type {
+  color: var(--zg-text-2);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-check-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.zg-check-left input {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.zg-net-card {
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  border-radius: 16px;
+  padding: 0.9rem;
+  display: flex;
+  gap: 0.95rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.zg-qr-box {
+  background: #fff;
+  padding: 0.4rem;
+  border-radius: 12px;
+  inline-size: 116px;
+  block-size: 116px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.zg-qr-box svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.zg-net-info {
+  flex: 1 1 180px;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.zg-net-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.zg-url-row {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.zg-code-box {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: 0.38rem 0.6rem;
+  border-radius: 10px;
+  background: var(--zg-bg);
+  border: 1px solid var(--zg-border);
+  font-family: var(--zg-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-field {
+  inline-size: 100%;
+  padding: 0.48rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-bg);
+  color: var(--zg-text);
+  font-size: 0.82rem;
+}
+
+.zg-btn-primary {
+  padding: 0.46rem 0.95rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--zg-accent);
+  color: #fff;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.zg-btn-danger {
+  padding: 0.46rem 0.95rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--zg-danger);
+  color: #fff;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.zg-btn-tonal {
+  padding: 0.42rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  color: var(--zg-text);
+  font-weight: 500;
+  font-size: 0.78rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.zg-btn-tonal:hover {
+  background: var(--zg-surface-2);
+}
+
+.zg-toast {
+  position: fixed;
+  inset: auto;
+  inset-block-end: 1.25rem;
+  inset-inline-start: 50%;
+  margin: 0;
+  border: 0;
+  overflow: visible;
+  transform: translateX(-50%) translateY(18px);
+  z-index: 60;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  background: var(--zg-text);
+  color: var(--zg-bg);
+  font-size: 0.82rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.zg-toast[popover]:not(:popover-open):not(.visible) {
+  display: none;
+}
+
+.zg-toast.visible,
+.zg-toast:popover-open.visible {
+  display: inline-flex;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.zg-toast-action {
+  pointer-events: auto;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.16rem 0.55rem;
+  background: color-mix(in srgb, var(--zg-bg) 18%, transparent);
+  color: var(--zg-bg);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: background 120ms ease;
+}
+
+.zg-toast-action:hover {
+  background: color-mix(in srgb, var(--zg-bg) 28%, transparent);
+}
+
+/* =========================================================
+   MEDIA RIGHT-CLICK CONTEXT MENU (Popover + Anchor Positioning)
+   ========================================================= */
+.zg-ctx-anchor {
+  position: fixed;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+}
+
+.zg-ctx-menu {
+  margin: 0;
+  padding: 0.34rem;
+  min-inline-size: 212px;
+  max-inline-size: min(268px, calc(100vw - 16px));
+  border-radius: 14px;
+  border: 1px solid var(--zg-border);
+  background: color-mix(in srgb, var(--zg-surface) 92%, transparent);
+  color: var(--zg-text);
+  box-shadow: var(--zg-shadow);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  overflow: hidden;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@supports not selector(:popover-open) {
+  .zg-ctx-menu[popover]:not(.zg-ctx-open) {
+    display: none;
+  }
+}
+
+.zg-ctx-menu[popover].zg-ctx-open {
+  display: block;
+  position: fixed;
+  z-index: 120;
+}
+
+@supports (position-area: block-end) {
+  .zg-ctx-menu {
+    inset: auto;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .zg-ctx-menu {
+    position: fixed;
+    inset: auto;
+  }
+}
+
+.zg-ctx-menu[data-manual-pos="1"] {
+  position: fixed;
+  position-area: none;
+  inset: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zg-ctx-menu:has(> [focusgroup~="menu"]) {
+    opacity: 0;
+    transition: opacity, translate, display, overlay;
+    transition-duration: 0.14s;
+    transition-behavior: allow-discrete;
+  }
+  @supports selector(:popover-open) {
+    .zg-ctx-menu:has(> [focusgroup~="menu"]) {
+      translate: 0 -0.22rem;
+    }
+    .zg-ctx-menu:has(> [focusgroup~="menu"]):popover-open {
+      opacity: 1;
+      translate: 0 0;
+      transition-duration: 0.1s;
+      @starting-style {
+        opacity: 0;
+        translate: 0 -0.22rem;
+      }
+    }
+  }
+}
+
+.zg-ctx-list {
+  --menu-icon-size: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.zg-ctx-list > button {
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+  inline-size: 100%;
+  min-block-size: 32px;
+  padding: 0.42rem 0.65rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--zg-text);
+  font-size: 0.83rem;
+  font-weight: 450;
+  line-height: 1.25;
+  text-align: start;
+  outline: none;
+  transition: background 90ms ease, color 90ms ease;
+}
+
+.zg-ctx-list > button:hover {
+  background: var(--zg-accent);
+  color: #ffffff;
+}
+
+.zg-ctx-list > button:focus-visible {
+  background: var(--zg-accent);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #ffffff 65%, transparent);
+}
+
+.zg-ctx-list > button:active {
+  opacity: 0.9;
+}
+
+.zg-ctx-ico {
+  flex: none;
+  inline-size: var(--menu-icon-size);
+  block-size: var(--menu-icon-size);
+  display: grid;
+  place-items: center;
+  opacity: 0.86;
+}
+
+.zg-ctx-list > button:hover .zg-ctx-ico,
+.zg-ctx-list > button:focus-visible .zg-ctx-ico {
+  opacity: 1;
+}
+
+.zg-ctx-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-ctx-list .hint {
+  margin-inline-start: auto;
+  padding-inline-start: 0.75rem;
+  font-size: 0.72rem;
+  opacity: 0.58;
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-ctx-list > button:hover .hint,
+.zg-ctx-list > button:focus-visible .hint {
+  opacity: 0.85;
+}
+
+.zg-ctx-list > hr {
+  margin: 0.28rem 0.45rem;
+  border: 0;
+  border-block-start: 1px solid var(--zg-border);
+}
+
+/* Keep context menu legible over dark theater viewer even in Light mode */
+#zg-viewer .zg-ctx-menu {
+  background: rgba(28, 30, 36, 0.94);
+  color: #f1f3f4;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.68);
+}
+
+#zg-viewer .zg-ctx-list > button {
+  color: #f1f3f4;
+}
+
+#zg-viewer .zg-ctx-list > hr {
+  border-block-start-color: rgba(255, 255, 255, 0.13);
+}
+
+/* =========================================================
+   IN-APP ANTIGRAVITY THREAD VIEW (X Thread + Live Composer)
+   ========================================================= */
+.zg-thread-view {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvb;
+}
+
+.zg-thread-view[hidden],
+.zg-timeline-view[hidden],
+.zg-attach-chip[hidden],
+.zg-bridge-hint[hidden] {
+  display: none;
+}
+
+.zg-thread-top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  block-size: 56px;
+  padding-inline: 0.65rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: color-mix(in srgb, var(--zg-bg) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-block-end: 1px solid var(--zg-border);
+}
+
+.zg-thread-head-info {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.zg-thread-head-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-thread-head-sub {
+  font-size: 0.75rem;
+  color: var(--zg-text-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.zg-thread-stream {
+  flex: 1 1 auto;
+  padding: 1rem 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.zg-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-inline-size: 100%;
+}
+
+.zg-msg.user {
+  align-items: flex-end;
+}
+
+.zg-msg.assistant {
+  align-items: flex-start;
+}
+
+.zg-msg-bubble {
+  max-inline-size: min(88%, 500px);
+  padding: 0.68rem 0.92rem;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--zg-accent);
+  color: #ffffff;
+  font-size: 0.91rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.zg-msg-bubble.optimistic {
+  opacity: 0.82;
+}
+
+.zg-msg-assistant-body {
+  inline-size: 100%;
+  font-size: 0.91rem;
+  line-height: 1.52;
+  color: var(--zg-text);
+  overflow-wrap: anywhere;
+}
+
+.zg-msg-assistant-body p {
+  margin: 0 0 0.55rem;
+}
+
+.zg-msg-assistant-body p:last-child {
+  margin-block-end: 0;
+}
+
+.zg-msg-assistant-body h1,
+.zg-msg-assistant-body h2,
+.zg-msg-assistant-body h3 {
+  margin: 0.7rem 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.zg-msg-assistant-body ul,
+.zg-msg-assistant-body ol {
+  margin: 0.25rem 0 0.6rem;
+  padding-inline-start: 1.25rem;
+}
+
+.zg-msg-assistant-body li {
+  margin-block-end: 0.2rem;
+}
+
+.zg-msg-assistant-body code {
+  font-family: var(--zg-mono);
+  font-size: 0.82em;
+  background: var(--zg-surface-2);
+  padding: 0.1rem 0.34rem;
+  border-radius: 5px;
+}
+
+.zg-msg-assistant-body pre {
+  margin: 0.5rem 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.zg-msg-assistant-body pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.zg-msg-assistant-body a {
+  color: var(--zg-accent);
+  text-decoration: none;
+}
+
+.zg-msg-assistant-body a:hover {
+  text-decoration: underline;
+}
+
+.zg-msg-meta {
+  font-size: 0.72rem;
+  color: var(--zg-text-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.zg-tool-pill {
+  font-size: 0.72rem;
+  color: var(--zg-text-2);
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+}
+
+.zg-thread-working {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--zg-text-2);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  align-self: flex-start;
+}
+
+/* Sticky Bottom Message / Queue Composer */
+.zg-thread-composer-wrap {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 20;
+  padding: 0.65rem 0.85rem max(0.8rem, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--zg-bg) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-block-start: 1px solid var(--zg-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.zg-bridge-hint {
+  font-size: 0.74rem;
+  color: var(--zg-text-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.25rem;
+}
+
+.zg-attach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: var(--zg-accent-soft);
+  color: var(--zg-accent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  max-inline-size: 100%;
+}
+
+.zg-attach-chip button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: grid;
+  color: inherit;
+}
+
+.zg-composer-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.45rem;
+  padding: 0.42rem 0.45rem 0.42rem 0.85rem;
+  border-radius: 22px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  transition: border-color 140ms ease;
+}
+
+.zg-composer-box:focus-within {
+  border-color: var(--zg-accent);
+}
+
+.zg-composer-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 24px;
+  max-block-size: 140px;
+  border: 0;
+  background: transparent;
+  color: var(--zg-text);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  resize: none;
+  outline: none;
+  padding-block: 0.24rem;
+}
+
+.zg-composer-input::placeholder {
+  color: var(--zg-text-2);
+}
+
+.zg-send-btn {
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--zg-accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.zg-send-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.zg-send-btn:not(:disabled):hover {
+  transform: scale(1.05);
+}
+</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module">var j={search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',tune:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',connect:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>',chevronDown:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',back:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',more:'<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg>',comment:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',star:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',starFilled:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',expand:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',zoomIn:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>',zoomOut:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></svg>',copy:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',folder:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',saveAs:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',link:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',download:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',shareLink:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',play:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>',pause:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',volOn:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',volOff:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',chevLeft:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',chevRight:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',close:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',arrowUp:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'},Bq=["#1A73E8","#188038","#D93025","#E37400","#8430CE","#007B83"],yW=[1,1.5,2,0.5];function k(X){return String(X??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}function wq(X){let M=String(X||"").trim();if(!M)return"";let A=[],H=k(M).replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g,(m,B,qW)=>{let c=A.length;return A.push(`<pre><code>${qW.trimEnd()}</code></pre>`),`@@CODEBLOCK_${c}@@`});H=H.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\[([^\]]+)\]\((?:file|conversation|customization):\/\/[^)\s]+\)/g,"<code>$1</code>");let N=H.split(`
+`),O=[],I=!1,t=[],v=()=>{if(t.length)O.push(`<p>${t.join("<br>")}</p>`),t=[]},h=()=>{if(I)O.push("</ul>"),I=!1};for(let m of N){let B=m.trim();if(!B){v(),h();continue}if(/^@@CODEBLOCK_\d+@@$/.test(B)){v(),h(),O.push(B);continue}let qW=/^(#{1,3})\s+(.+)$/.exec(B);if(qW){v(),h(),O.push(`<h3>${qW[2]}</h3>`);continue}let c=/^[-*•]\s+(.+)$/.exec(B);if(c){if(v(),!I)O.push("<ul>"),I=!0;O.push(`<li>${c[1]}</li>`);continue}h(),t.push(B)}return v(),h(),O.join("").replace(/@@CODEBLOCK_(\d+)@@/g,(m,B)=>A[Number(B)]||"")}function kW(X){let M=Math.max(0,Date.now()-X),A=Math.floor(M/1000);if(A<45)return"now";let H=Math.floor(A/60);if(H<60)return`${H}m`;let N=Math.floor(H/60);if(N<24)return`${N}h`;let O=Math.floor(N/24);if(O<14)return`${O}d`;return new Date(X).toLocaleDateString(void 0,{month:"short",day:"numeric"})}function vq(X){if(!X)return"0 B";let M=["B","KB","MB","GB"],A=0,H=X;while(H>=1024&&A<M.length-1)H/=1024,A+=1;return`${H<10&&A>0?H.toFixed(1):Math.round(H)} ${M[A]}`}function w(X){if(!Number.isFinite(X)||X<0)return"0:00";let M=Math.floor(X),A=Math.floor(M/60),H=M%60;return`${A}:${String(H).padStart(2,"0")}`}function _W(X){let M=0;for(let A=0;A<X.length;A+=1)M=M*31+X.charCodeAt(A)>>>0;return Bq[M%Bq.length]}function Eq(X){let M=String(X||"ZG").replace(/[^a-zA-Z0-9/_-]/g,""),A=M.split(/[/_-]+/).filter(Boolean);if(A.length>=2)return(A[0][0]+A[1][0]).toUpperCase();return M.slice(0,2).toUpperCase()||"ZG"}function fW(X,M,A){let H=A!==null&&A!==void 0?` at ${w(A)}`:"";return`Feedback on [${X.filename}](file://${X.absPath})${H}:
+${M}`}function PW(X){if("closedBy"in HTMLDialogElement.prototype)return;let M=(H)=>{let N=X.getBoundingClientRect();return H.clientX<N.left||H.clientX>N.right||H.clientY<N.top||H.clientY>N.bottom},A=!1;X.addEventListener("pointerdown",(H)=>{A=M(H)}),X.addEventListener("pointerup",(H)=>{if(A&&M(H))X.close()})}function uq(X){let A=document.querySelector('meta[name="color-scheme"]')||(()=>{let B=document.createElement("meta");return B.name="color-scheme",B.content="light dark",document.head.appendChild(B),B})(),H=null,N=window.matchMedia("(prefers-color-scheme: dark)");function O(){try{let B=localStorage.getItem("color-scheme");return B==="light"||B==="dark"?B:"system"}catch{return"system"}}let I=O();function t(){if(X&&H)return H;return N.matches?"dark":"light"}function v(){if(I==="light"||I==="dark")A.content=I,document.documentElement.dataset.scheme=I,delete document.documentElement.dataset.hostTheme;else if(X&&H)A.content=H,document.documentElement.dataset.scheme=H,document.documentElement.dataset.hostTheme="auto";else A.content="light dark",delete document.documentElement.dataset.scheme,delete document.documentElement.dataset.hostTheme}function h(B){I=B==="light"||B==="dark"?B:"system";try{if(I==="system")localStorage.removeItem("color-scheme");else localStorage.setItem("color-scheme",I)}catch{}v()}function m(B){if(B==="light"||B==="dark")H=B,v()}return window.addEventListener("storage",(B)=>{if(B.key==="color-scheme")I=O(),v()}),v(),{getMode:()=>I,getResolvedSystem:t,setMode:h,setHostTheme:m}}function Nq(X,M={}){let A=(M.apiBase||"").replace(/\/+$/,""),H=M.authToken||"",N=M.mcpTransport||null,O=M.hostBridge||null,I=uq(Boolean(O)),t="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",v=new Map,h=new Map,m=[],B=0,qW=6;function c(W,q=5242880){if(!N||!W)return Promise.resolve(null);if(v.has(W))return Promise.resolve(v.get(W));if(h.has(W))return h.get(W);let Z=new Promise((K)=>{let Q=async()=>{B+=1;try{let _=await N.asset(W,q);if(_?.ok&&_.blob){let z=URL.createObjectURL(_.blob);v.set(W,z),K(z)}else K(null)}catch{K(null)}finally{if(B-=1,h.delete(W),m.length>0)m.shift()()}};if(B<qW)Q();else m.push(Q)});return h.set(W,Z),Z}let $={project:"all",conversationId:"",conversationTitle:"",type:"all",starredOnly:!1,buckets:new Set(["creations","steps","browser"]),view:"feed",search:"",posts:[],nextCursor:null,loading:!1,stats:null,agentApiAvailable:!1,projectIcons:new Map,isRemote:!1,isLocalMachine:!1,connected:!1,pendingItems:new Map,deferredInstallPrompt:null,timelineScrollY:0,threadView:{open:!1,conversationId:"",data:null,signature:"",optimistic:[],attachedMedia:null,sending:!1,pollTimer:null,inlinePosts:new Map},viewer:{items:[],index:0,post:null,panel:"closed",zoomed:!1,comments:[],rateIdx:0,showRemaining:!0,muted:!1,attachTimestamp:!0}};window.addEventListener("beforeinstallprompt",(W)=>{W.preventDefault(),$.deferredInstallPrompt=W});let $W=(W)=>{let q=`${A}${W}`;if(!H)return q;return`${q}${q.includes("?")?"&":"?"}t=${encodeURIComponent(H)}`},GW=(W)=>`/thumb/${W.id}?v=${W.mtimeMs}`,i=(W,q=!1)=>`/media/${W.id}?v=${W.mtimeMs}${q?"&download=1":""}`,DW=(W)=>{let q=$.projectIcons.get(W);if(!q)return"";return`/api/project-icon/${encodeURIComponent(W)}?v=${q}`},rW=(W)=>$W(GW(W)),d=(W,q=!1)=>$W(i(W,q)),XW=(W)=>{let q=DW(W);return q?$W(q):""},r=(W)=>{if(!N)return`src="${$W(W)}"`;let q=v.get(W);if(q)return`src="${q}"`;return`src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-zg-asset="${k(W)}"`},zW=(W)=>{let q=DW(W);if(q)return`<img class="zg-avatar-img" ${r(q)} alt="${k(W)}" loading="lazy">`;return k(Eq(W))};X.innerHTML=`
+    <div class="zg-shell">
+      <div class="zg-column">
+        <!-- TIMELINE VIEW -->
+        <div class="zg-timeline-view" id="zg-timeline-view">
+          <header class="zg-topbar">
+            <div class="zg-header-row" id="zg-header-row">
+              <a class="zg-brand" href="#top" id="zg-home-btn" aria-label="ZeroGravity Home" title="ZeroGravity">
+                ${`<svg width="26" height="26" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="zg-hdr-top" x1="26" y1="28" x2="102" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4285F4"/>
+      <stop offset="52%" stop-color="#2BB589"/>
+      <stop offset="100%" stop-color="#34A853"/>
+    </linearGradient>
+    <linearGradient id="zg-hdr-diag" x1="102" y1="28" x2="26" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34A853"/>
+      <stop offset="48%" stop-color="#FBBC04"/>
+      <stop offset="100%" stop-color="#EA4335"/>
+    </linearGradient>
+    <linearGradient id="zg-hdr-bot" x1="26" y1="100" x2="102" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EA4335"/>
+      <stop offset="52%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#4285F4"/>
+    </linearGradient>
+  </defs>
+  <line x1="26" y1="28" x2="102" y2="28" stroke="url(#zg-hdr-top)" stroke-width="19" stroke-linecap="round"/>
+  <line x1="26" y1="100" x2="102" y2="100" stroke="url(#zg-hdr-bot)" stroke-width="19" stroke-linecap="round"/>
+  <line x1="102" y1="28" x2="26" y2="100" stroke="url(#zg-hdr-diag)" stroke-width="19" stroke-linecap="round"/>
+</svg>`}
+                <span class="zg-live-dot offline" id="zg-live-dot" title="Connecting…"></span>
+              </a>
+
+              <div class="zg-search-bar" id="zg-search-bar">
+                <span style="color:var(--zg-text-2);display:grid">${j.search}</span>
+                <input class="zg-search-input" id="zg-search" type="search" placeholder="Search ZeroGravity" aria-label="Search timeline">
+                <button type="button" class="zg-circle-btn" id="zg-search-close" style="inline-size:26px;block-size:26px" aria-label="Close search">${j.close}</button>
+              </div>
+
+              <div class="zg-header-right">
+                <button type="button" class="zg-proj-trigger" id="zg-proj-trigger" aria-haspopup="dialog" title="Switch project">
+                  <span class="zg-proj-trigger-dot all" id="zg-proj-trigger-dot"></span>
+                  <span class="zg-proj-trigger-label" id="zg-proj-trigger-label">All projects</span>
+                  <span style="color:var(--zg-text-2);display:grid">${j.chevronDown}</span>
+                </button>
+                <button type="button" class="zg-circle-btn" id="zg-search-toggle" aria-label="Search" title="Search">${j.search}</button>
+                <button type="button" class="zg-circle-btn" id="zg-options-btn" aria-label="Appearance, layout, and sources" title="Appearance & options">${j.tune}</button>
+                <button type="button" class="zg-circle-btn" id="zg-share-btn" aria-label="Connect Wi-Fi or Cloudflare" title="Wi-Fi & Cloudflare">${j.connect}</button>
+              </div>
+            </div>
+
+            <nav class="zg-tabs" id="zg-tabs" role="tablist" aria-label="Media type"></nav>
+          </header>
+
+          <div class="zg-thread-banner" id="zg-thread-banner" hidden>
+            <button type="button" class="zg-circle-btn" id="zg-thread-back" style="inline-size:30px;block-size:30px" aria-label="Back to timeline">${j.back}</button>
+            <span class="zg-thread-banner-title" id="zg-thread-banner-title"></span>
+            <button type="button" class="zg-btn-tonal" id="zg-thread-copy" title="Copy title for ⌘K">⌘K title</button>
+          </div>
+
+          <div class="zg-inline-new-wrap" id="zg-inline-new-wrap">
+            <div class="zg-inline-new-inner">
+              <button type="button" class="zg-inline-new-btn" id="zg-inline-new-btn"></button>
+            </div>
+          </div>
+
+          <button type="button" class="zg-new-drops" id="zg-new-drops"></button>
+
+          <main class="zg-main">
+            <section id="zg-content" class="zg-feed" aria-live="polite"></section>
+            <div id="zg-sentinel" class="zg-sentinel"></div>
+          </main>
+        </div>
+
+        <!-- FULL CONVERSATION THREAD VIEW -->
+        <section class="zg-thread-view" id="zg-thread-view" hidden aria-label="Conversation thread">
+          <header class="zg-thread-top">
+            <button type="button" class="zg-circle-btn" id="zg-tv-back" aria-label="Back to feed">${j.back}</button>
+            <span id="zg-tv-avatar"></span>
+            <div class="zg-thread-head-info">
+              <div class="zg-thread-head-title" id="zg-tv-title">Thread</div>
+              <div class="zg-thread-head-sub" id="zg-tv-sub"></div>
+            </div>
+            <button type="button" class="zg-circle-btn" id="zg-tv-copy-title" title="Copy title for ⌘K quick jump in Antigravity">${j.shareLink}</button>
+          </header>
+
+          <div class="zg-thread-stream" id="zg-tv-stream"></div>
+
+          <form class="zg-thread-composer-wrap" id="zg-tv-form">
+            <div class="zg-bridge-hint" id="zg-tv-bridge-hint" hidden></div>
+            <div class="zg-attach-chip" id="zg-tv-attach" hidden>
+              <span id="zg-tv-attach-label"></span>
+              <button type="button" id="zg-tv-attach-clear" aria-label="Remove attachment">${j.close}</button>
+            </div>
+            <div class="zg-composer-box">
+              <textarea class="zg-composer-input" id="zg-tv-input" rows="1" placeholder="Message this thread…"></textarea>
+              <button type="submit" class="zg-send-btn" id="zg-tv-send" aria-label="Send message">${j.arrowUp}</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <!-- Full-Viewport X-Style Media & Video Viewer (playsinline, never forces orientation) -->
+    <dialog class="zg-viewer" id="zg-viewer" closedby="any" aria-labelledby="zg-viewer-title" data-panel="closed">
+      <div class="zg-viewer-stage" id="zg-viewer-stage">
+        <div class="zg-viewer-top">
+          <div class="zg-viewer-left">
+            <form method="dialog">
+              <button type="submit" class="zg-glass-btn" aria-label="Back">${j.back}</button>
+            </form>
+            <span class="zg-viewer-counter" id="zg-viewer-counter" hidden></span>
+          </div>
+          <div class="zg-viewer-right">
+            <button type="button" class="zg-glass-btn" id="zg-v-zoom" aria-label="Toggle zoom" title="Zoom (Z)">${j.zoomIn}</button>
+            <button type="button" class="zg-glass-btn" id="zg-v-info" aria-label="Details" title="Details (I)">${j.more}</button>
+          </div>
+        </div>
+
+        <button type="button" class="zg-viewer-arrow prev" id="zg-v-prev" aria-label="Previous" hidden>${j.chevLeft}</button>
+        <button type="button" class="zg-viewer-arrow next" id="zg-v-next" aria-label="Next" hidden>${j.chevRight}</button>
+
+        <div class="zg-viewer-canvas" id="zg-viewer-canvas"></div>
+        <div class="zg-play-hud" id="zg-play-hud">${j.play}</div>
+
+        <div class="zg-viewer-bottom">
+          <div class="zg-v-author" id="zg-v-author"></div>
+          <div class="zg-viewer-caption" id="zg-viewer-caption"></div>
+          <div class="zg-v-pills">
+            <button type="button" class="zg-v-pill" id="zg-v-comment" aria-label="Comments">
+              ${j.comment}
+              <span id="zg-v-comment-count">Comment</span>
+            </button>
+            <button type="button" class="zg-v-pill" id="zg-v-star" aria-label="Star">
+              ${j.star}
+              <span>Star</span>
+            </button>
+            <button type="button" class="zg-v-pill" id="zg-v-copyimg" aria-label="Copy image" title="Copy image (⌘C)">
+              ${j.copy}
+              <span>Copy</span>
+            </button>
+            <button type="button" class="zg-v-pill" id="zg-v-download" aria-label="Save">
+              ${j.download}
+              <span>Save</span>
+            </button>
+            <button type="button" class="zg-v-pill" id="zg-v-copyref" aria-label="Copy Antigravity reference" title="Copy file reference for Antigravity">
+              ${j.shareLink}
+            </button>
+          </div>
+
+          <div class="zg-v-transport" id="zg-v-transport" hidden>
+            <div class="zg-scrub-track" id="zg-scrub-track" role="slider" aria-label="Seek video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="zg-scrub-rail">
+                <div class="zg-scrub-fill" id="zg-scrub-fill"></div>
+              </div>
+            </div>
+            <div class="zg-transport-row">
+              <div class="zg-transport-left">
+                <button type="button" class="zg-t-btn" id="zg-t-play" aria-label="Play or pause">${j.pause}</button>
+                <button type="button" class="zg-t-time" id="zg-t-time" title="Toggle remaining/elapsed">-0:00</button>
+              </div>
+              <div class="zg-transport-right">
+                <button type="button" class="zg-t-btn" id="zg-t-rate" title="Playback speed">1x</button>
+                <button type="button" class="zg-t-btn" id="zg-t-mute" aria-label="Mute or unmute">${j.volOn}</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="zg-filmstrip" id="zg-viewer-filmstrip" hidden></div>
+        </div>
+      </div>
+
+      <aside class="zg-viewer-drawer" id="zg-viewer-drawer" aria-label="Viewer drawer">
+        <div class="zg-modal-head">
+          <h1 id="zg-viewer-title">Details</h1>
+          <button type="button" class="zg-circle-btn" id="zg-v-drawer-close" aria-label="Close panel">${j.close}</button>
+        </div>
+        <div id="zg-drawer-content" style="display:flex;flex-direction:column;flex:1 1 auto;min-block-size:0"></div>
+      </aside>
+      <span class="zg-ctx-anchor" id="zg-ctx-anchor-viewer" aria-hidden="true"></span>
+      <div popover="auto" class="zg-ctx-menu" id="zg-ctx-menu-viewer">
+        <div class="zg-ctx-list" focusgroup="menu nomemory" aria-label="Media actions"></div>
+      </div>
+    </dialog>
+
+    <!-- Project Picker -->
+    <dialog class="zg-project-dialog" id="zg-project-dialog" closedby="any" aria-labelledby="zg-proj-dialog-title">
+      <div class="zg-modal-head">
+        <h1 id="zg-proj-dialog-title">Projects</h1>
+        <form method="dialog">
+          <button type="submit" class="zg-circle-btn" aria-label="Close">${j.close}</button>
+        </form>
+      </div>
+      <div class="zg-proj-list" id="zg-proj-list"></div>
+    </dialog>
+
+    <!-- Options Sheet -->
+    <dialog class="zg-options-sheet" id="zg-options-dialog" closedby="any" aria-labelledby="zg-opt-title">
+      <div class="zg-modal-head">
+        <h1 id="zg-opt-title">Options</h1>
+        <form method="dialog">
+          <button type="submit" class="zg-circle-btn" aria-label="Close">${j.close}</button>
+        </form>
+      </div>
+      <div class="zg-sheet-body" id="zg-options-body"></div>
+    </dialog>
+
+    <!-- Connect Sheet -->
+    <dialog class="zg-sheet" id="zg-share-dialog" closedby="any" aria-labelledby="zg-share-title">
+      <div class="zg-modal-head">
+        <h1 id="zg-share-title">Connect</h1>
+        <form method="dialog">
+          <button type="submit" class="zg-circle-btn" aria-label="Close">${j.close}</button>
+        </form>
+      </div>
+      <div class="zg-sheet-body" id="zg-share-body">Loading…</div>
+    </dialog>
+
+    <span class="zg-ctx-anchor" id="zg-ctx-anchor-main" aria-hidden="true"></span>
+    <div popover="auto" class="zg-ctx-menu" id="zg-ctx-menu-main">
+      <div class="zg-ctx-list" focusgroup="menu nomemory" aria-label="Media actions"></div>
+    </div>
+
+    <div class="zg-toast" id="zg-toast" popover="manual" role="status" aria-live="polite"></div>
+  `;let G={timelineView:X.querySelector("#zg-timeline-view"),threadView:X.querySelector("#zg-thread-view"),tvBack:X.querySelector("#zg-tv-back"),tvAvatar:X.querySelector("#zg-tv-avatar"),tvTitle:X.querySelector("#zg-tv-title"),tvSub:X.querySelector("#zg-tv-sub"),tvCopyTitle:X.querySelector("#zg-tv-copy-title"),tvStream:X.querySelector("#zg-tv-stream"),tvForm:X.querySelector("#zg-tv-form"),tvBridgeHint:X.querySelector("#zg-tv-bridge-hint"),tvAttach:X.querySelector("#zg-tv-attach"),tvAttachLabel:X.querySelector("#zg-tv-attach-label"),tvAttachClear:X.querySelector("#zg-tv-attach-clear"),tvInput:X.querySelector("#zg-tv-input"),tvSend:X.querySelector("#zg-tv-send"),headerRow:X.querySelector("#zg-header-row"),liveDot:X.querySelector("#zg-live-dot"),search:X.querySelector("#zg-search"),searchToggle:X.querySelector("#zg-search-toggle"),searchClose:X.querySelector("#zg-search-close"),projTrigger:X.querySelector("#zg-proj-trigger"),projTriggerDot:X.querySelector("#zg-proj-trigger-dot"),projTriggerLabel:X.querySelector("#zg-proj-trigger-label"),optionsBtn:X.querySelector("#zg-options-btn"),shareBtn:X.querySelector("#zg-share-btn"),tabs:X.querySelector("#zg-tabs"),threadBanner:X.querySelector("#zg-thread-banner"),threadBack:X.querySelector("#zg-thread-back"),threadBannerTitle:X.querySelector("#zg-thread-banner-title"),threadCopy:X.querySelector("#zg-thread-copy"),inlineNewWrap:X.querySelector("#zg-inline-new-wrap"),inlineNewBtn:X.querySelector("#zg-inline-new-btn"),newDrops:X.querySelector("#zg-new-drops"),content:X.querySelector("#zg-content"),sentinel:X.querySelector("#zg-sentinel"),viewer:X.querySelector("#zg-viewer"),viewerStage:X.querySelector("#zg-viewer-stage"),viewerCanvas:X.querySelector("#zg-viewer-canvas"),playHud:X.querySelector("#zg-play-hud"),viewerCounter:X.querySelector("#zg-viewer-counter"),vAuthor:X.querySelector("#zg-v-author"),viewerCaption:X.querySelector("#zg-viewer-caption"),viewerFilmstrip:X.querySelector("#zg-viewer-filmstrip"),viewerTitle:X.querySelector("#zg-viewer-title"),drawerContent:X.querySelector("#zg-drawer-content"),vPrev:X.querySelector("#zg-v-prev"),vNext:X.querySelector("#zg-v-next"),vZoom:X.querySelector("#zg-v-zoom"),vStar:X.querySelector("#zg-v-star"),vCopyImg:X.querySelector("#zg-v-copyimg"),vComment:X.querySelector("#zg-v-comment"),vCommentCount:X.querySelector("#zg-v-comment-count"),vDownload:X.querySelector("#zg-v-download"),vCopyRef:X.querySelector("#zg-v-copyref"),vInfo:X.querySelector("#zg-v-info"),vDrawerClose:X.querySelector("#zg-v-drawer-close"),ctxAnchorMain:X.querySelector("#zg-ctx-anchor-main"),ctxMenuMain:X.querySelector("#zg-ctx-menu-main"),ctxAnchorViewer:X.querySelector("#zg-ctx-anchor-viewer"),ctxMenuViewer:X.querySelector("#zg-ctx-menu-viewer"),vTransport:X.querySelector("#zg-v-transport"),scrubTrack:X.querySelector("#zg-scrub-track"),scrubFill:X.querySelector("#zg-scrub-fill"),tPlay:X.querySelector("#zg-t-play"),tTime:X.querySelector("#zg-t-time"),tRate:X.querySelector("#zg-t-rate"),tMute:X.querySelector("#zg-t-mute"),projectDialog:X.querySelector("#zg-project-dialog"),projList:X.querySelector("#zg-proj-list"),optionsDialog:X.querySelector("#zg-options-dialog"),optionsBody:X.querySelector("#zg-options-body"),shareDialog:X.querySelector("#zg-share-dialog"),shareBody:X.querySelector("#zg-share-body"),toast:X.querySelector("#zg-toast"),homeBtn:X.querySelector("#zg-home-btn")};PW(G.viewer),PW(G.projectDialog),PW(G.optionsDialog),PW(G.shareDialog);let e=Object.hasOwn(HTMLElement.prototype,"popover"),sW=null,oW=null,aW="";function f(W,{actionLabel:q="",onAction:Z=null,duration:K=2200}={}){let Q=String(W||"");if(Q===aW)Q+=" ";aW=Q;let z=X.querySelector("dialog[open]")||X;if(G.toast.parentElement!==z){try{if(e&&G.toast.matches(":popover-open"))G.toast.hidePopover()}catch{}z.appendChild(G.toast)}G.toast.innerHTML="";let F=document.createElement("span");if(F.textContent=Q,G.toast.appendChild(F),q&&typeof Z==="function"){let J=document.createElement("button");J.type="button",J.className="zg-toast-action",J.textContent=q,J.addEventListener("click",()=>{Z(),G.toast.classList.remove("visible")}),G.toast.appendChild(J)}if(clearTimeout(sW),clearTimeout(oW),e)try{if(!G.toast.matches(":popover-open"))G.toast.showPopover()}catch{}requestAnimationFrame(()=>G.toast.classList.add("visible"));let Y=q?Math.max(K,3800):K;sW=setTimeout(()=>{G.toast.classList.remove("visible"),oW=setTimeout(()=>{if(e&&!G.toast.classList.contains("visible"))try{if(G.toast.matches(":popover-open"))G.toast.hidePopover()}catch{}},180)},Y)}function Oq(W){let q=document.activeElement,Z=Object.assign(document.createElement("textarea"),{value:W});Z.setAttribute("readonly",""),Z.style.cssText="position:fixed;inset-block-start:0;opacity:0;pointer-events:none",(X.querySelector("dialog[open]")||document.body).append(Z),Z.select();try{return document.execCommand("copy")}catch{return!1}finally{Z.remove(),q?.focus?.({preventScroll:!0})}}async function s(W,q="Copied"){let Z=String(W??"");if(!Z)return!1;try{if(navigator.clipboard?.writeText){if(await navigator.clipboard.writeText(Z),q)f(q);return!0}}catch{}if(Oq(Z)){if(q)f(q);return!0}if($.isLocalMachine)try{if(await S("/api/clipboard/text",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:Z})}),q)f(q);return!0}catch{}return f("Copy failed"),!1}async function Vq(W){if(!navigator.clipboard?.write||typeof ClipboardItem==="undefined")throw new Error("Clipboard image API unavailable");let q=(async()=>{let Z;if(N){let z=await N.asset(i(W),6291456);if(!z?.ok||!z.blob)throw new Error("Asset unavailable");Z=z.blob}else{let z=await fetch(d(W));if(!z.ok)throw new Error(`HTTP ${z.status}`);Z=await z.blob()}if(Z.type==="image/png")return Z;let K=await createImageBitmap(Z),Q=document.createElement("canvas");return Q.width=K.width,Q.height=K.height,Q.getContext("2d").drawImage(K,0,0),K.close(),await new Promise((z,F)=>{Q.toBlob((Y)=>Y?z(Y):F(new Error("PNG encode failed")),"image/png")})})();await navigator.clipboard.write([new ClipboardItem({"image/png":q})])}async function SW(W){if(!W||W.mediaType!=="image")return!1;if($.isLocalMachine)try{return await S(`/api/media/${W.id}/copy-image`,{method:"POST"}),f("Copied image"),!0}catch{}try{return await Vq(W),f("Copied image"),!0}catch{return f("Could not copy image"),!1}}async function tW(W){if(N){let Z=await c(i(W),6291456);if(!Z){f("Start Cloudflare Tunnel to download large files on mobile");return}let K=document.createElement("a");K.href=Z,K.download=W.filename||"media",K.style.display="none",document.body.appendChild(K),K.click(),K.remove();return}let q=document.createElement("a");q.href=d(W,!0),q.download=W.filename||"media",q.style.display="none",document.body.appendChild(q),q.click(),q.remove()}async function eW(W){if(!W||!$.isLocalMachine)return;try{await S("/api/reveal-saved",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:W})})}catch{}}async function Wq(W){if(!W||!$.isLocalMachine)return;try{await S(`/api/media/${W.id}/reveal`,{method:"POST"}),f("Revealed in Finder")}catch{f("Could not open Finder")}}async function CW(W){if(!W)return;if($.isLocalMachine)try{let q=await S(`/api/media/${W.id}/save-downloads`,{method:"POST"});f("Saved to Downloads",{actionLabel:"Finder",onAction:()=>eW(q.savedPath)});return}catch{}tW(W),f(`Downloading ${W.filename}`)}async function qq(W){if(!W)return;if($.isLocalMachine)try{let q=await S(`/api/media/${W.id}/save-as`,{method:"POST"});if(q.canceled)return;if(q.ok){f(`Saved ${q.filename}`,{actionLabel:"Finder",onAction:()=>eW(q.savedPath)});return}}catch{}if(typeof window.showSaveFilePicker==="function")try{let q=await window.showSaveFilePicker({suggestedName:W.filename}),Z=await fetch(d(W)),K=await q.createWritable();await Z.body.pipeTo(K),f(`Saved ${q.name||W.filename}`);return}catch(q){if(q?.name==="AbortError")return}tW(W),f(`Downloading ${W.filename}`)}function xW(W){if(!W)return null;for(let q of $.posts)for(let Z of q.items)if(Z.id===W)return{item:Z,post:q};for(let q of $.threadView.inlinePosts.values())for(let Z of q.items)if(Z.id===W)return{item:Z,post:q};for(let q of $.viewer.items)if(q.id===W)return{item:q,post:$.viewer.post};return null}async function S(W,q={}){if(N){let Q=q.body;if(typeof Q==="string")try{Q=JSON.parse(Q)}catch{}return N.rpc({method:q.method||"GET",path:W,body:Q})}let Z={...q.headers||{}};if(H)Z["X-ZeroGravity-Token"]=H;let K=await fetch($W(W),{...q,headers:Z});if(!K.ok){let Q=await K.json().catch(()=>null);throw new Error(Q?.error||`HTTP ${K.status}`)}return K.json()}if(N){let W=(Q)=>{let _=Q.dataset.zgAsset;if(!_||Q.dataset.zgAssetLoading==="1")return;Q.dataset.zgAssetLoading="1",c(_).then((z)=>{if(z&&Q.isConnected){if(Q.tagName==="VIDEO")Q.poster=z;else Q.src=z;Q.removeAttribute("data-zg-asset")}delete Q.dataset.zgAssetLoading})},q=new IntersectionObserver((Q)=>{for(let _ of Q){if(!_.isIntersecting)continue;q.unobserve(_.target),W(_.target)}},{rootMargin:"320px 0px"}),Z=(Q)=>{if(!Q||Q.nodeType!==1)return;let _=Q.matches?.("[data-zg-asset]")?[Q]:[...Q.querySelectorAll?.("[data-zg-asset]")||[]];for(let z of _)if(z.closest("#zg-viewer"))W(z);else q.observe(z)};new MutationObserver((Q)=>{for(let _ of Q)for(let z of _.addedNodes)Z(z)}).observe(X,{childList:!0,subtree:!0})}let $q=window.matchMedia("(prefers-reduced-motion: reduce)"),ZW=$q.matches;$q.addEventListener("change",(W)=>{if(ZW=W.matches,ZW)for(let q of G.content.querySelectorAll("video"))q.removeAttribute("autoplay"),q.pause()});let HW=new Set,yq=new IntersectionObserver((W)=>{for(let q of W){let Z=q.target;if(q.isIntersecting){if(HW.add(Z),!ZW&&!G.viewer.open)Z.play().catch(()=>{Z.muted=!0,Z.play().catch(()=>{})})}else HW.delete(Z),Z.pause()}},{threshold:0.25}),fq=new IntersectionObserver((W,q)=>{for(let Z of W){if(!Z.isIntersecting)continue;let K=Z.target;q.unobserve(K),Pq(K)}},{rootMargin:"250px 0px"});async function Pq(W){let q=W.dataset.waveId;if(!q||W.dataset.loaded==="1")return;W.dataset.loaded="1";try{let Z=await S(`/api/waveform/${q}`),K=Z.peaks||[];W.innerHTML=K.map((_,z)=>`<span class="zg-wave-bar" data-idx="${z}" style="block-size:${Math.max(12,Math.round(_*100))}%"></span>`).join("");let Q=W.closest(".zg-audio-card")?.querySelector("[data-audio-dur]");if(Q&&Z.durationSec)Q.textContent=w(Z.durationSec)}catch{}}function MW(){let W=[{id:"all",label:"All"},{id:"image",label:"Images"},{id:"video",label:"Video"},{id:"audio",label:"Audio"},{id:"starred",label:"Starred"}];G.tabs.innerHTML=W.map((q)=>{let Z=q.id==="starred"&&$.starredOnly||!$.starredOnly&&$.type===q.id;return`<button type="button" class="zg-tab ${Z?"active":""}" data-type="${q.id}" role="tab" aria-selected="${Z}">${q.label}</button>`}).join("")}function KW(){let W=$.project==="all";if(G.projTrigger.classList.toggle("filtered",!W),G.projTriggerLabel.textContent=W?"All projects":$.project,W)G.projTriggerDot.className="zg-proj-trigger-dot all",G.projTriggerDot.style.background="",G.projTriggerDot.innerHTML="";else{let Z=DW($.project);if(G.projTriggerDot.className="zg-proj-trigger-dot",Z)G.projTriggerDot.style.background="transparent",G.projTriggerDot.innerHTML=`<img ${r(Z)} alt="">`;else G.projTriggerDot.style.background=_W($.project),G.projTriggerDot.innerHTML=""}let q=G.shareBtn.querySelector(".zg-btn-dot");if($.stats?.tunnel?.status==="running"){if(!q){let Z=document.createElement("span");Z.className="zg-btn-dot",G.shareBtn.appendChild(Z)}G.shareBtn.title=`Cloudflare live: ${$.stats.tunnel.url||"Connected"}`}else if(q)q.remove(),G.shareBtn.title="Wi-Fi & Cloudflare"}function Gq(){let W=$.stats||{total:0,projects:[]},q=[{name:"all",label:"All projects",count:W.total||0,isLive:(W.projects||[]).some((Z)=>Z.isLive),isAll:!0},...(W.projects||[]).map((Z)=>({name:Z.name,label:Z.name,count:Z.count,isLive:Z.isLive,isAntigravityProject:Z.isAntigravityProject,conversationCount:Z.conversationCount||0,isAll:!1}))];G.projList.innerHTML=q.map((Z)=>{let K=$.project===Z.name,Q=Boolean(!Z.isAll&&XW(Z.name)),_=Z.isAll?'<span class="zg-proj-avatar all"><span class="zg-proj-trigger-dot all" style="inline-size:14px;block-size:14px"></span></span>':`<span class="zg-proj-avatar ${Q?"has-icon":""}" style="background:${_W(Z.name)}">${zW(Z.name)}${Z.isLive?'<span class="zg-avatar-live" title="Active thread"></span>':""}</span>`,z=Z.isAll?`${Z.count.toLocaleString()} ${Z.count===1?"item":"items"}`:Z.count>0?`${Z.count.toLocaleString()} ${Z.count===1?"item":"items"}${Z.isLive?" · Active now":""}`:`No media yet${Z.conversationCount?` · ${Z.conversationCount} ${Z.conversationCount===1?"thread":"threads"}`:""}`;return`
+          <button type="button" class="zg-proj-item ${K?"active":""}" data-pick-project="${k(Z.name)}">
+            ${_}
+            <span class="zg-proj-item-info">
+              <div class="zg-proj-item-name">${k(Z.label)}</div>
+              <div class="zg-proj-item-meta">${z}</div>
+            </span>
+            ${K?`<span class="zg-proj-check">${j.check}</span>`:""}
+          </button>
+        `}).join("")}function AW(){let W=$.stats?.byBucket||{},q=[{id:"creations",label:"Artifacts & scratch",count:W.creations||0},{id:"steps",label:"Thread outputs",count:W.steps||0},{id:"browser",label:"Browser captures",count:W.browser||0},{id:"uploads",label:"My uploads",count:W.uploads||0}],Z=I.getMode(),K=`Auto (${I.getResolvedSystem()})`;G.optionsBody.innerHTML=`
+      <div class="zg-opt-group">
+        <div class="zg-opt-label">Appearance</div>
+        <div class="zg-seg three" role="group" aria-label="Theme">
+          <button type="button" data-set-theme="system" class="${Z==="system"?"active":""}">${K}</button>
+          <button type="button" data-set-theme="light" class="${Z==="light"?"active":""}">Light</button>
+          <button type="button" data-set-theme="dark" class="${Z==="dark"?"active":""}">Dark</button>
+        </div>
+      </div>
+
+      <div class="zg-opt-group">
+        <div class="zg-opt-label">Layout</div>
+        <div class="zg-seg" role="group" aria-label="Layout">
+          <button type="button" data-set-view="feed" class="${$.view==="feed"?"active":""}">Timeline</button>
+          <button type="button" data-set-view="grid" class="${$.view==="grid"?"active":""}">Media grid</button>
+        </div>
+      </div>
+
+      <div class="zg-opt-group">
+        <div class="zg-opt-label">Sources</div>
+        <div>
+          ${q.map((Q)=>`
+              <label class="zg-check-row">
+                <span class="zg-check-left">
+                  <input type="checkbox" data-bucket-toggle="${Q.id}" ${$.buckets.has(Q.id)?"checked":""}>
+                  <span>${Q.label}</span>
+                </span>
+                <span>${Q.count.toLocaleString()}</span>
+              </label>`).join("")}
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-block-start:0.4rem;border-block-start:1px solid var(--zg-border)">
+        <span style="font-size:0.78rem;color:var(--zg-text-2)">${($.stats?.total||0).toLocaleString()} items</span>
+        <button type="button" class="zg-btn-tonal" id="zg-rescan-now">Rescan</button>
+      </div>
+    `,G.optionsBody.querySelectorAll("[data-set-theme]").forEach((Q)=>{Q.addEventListener("click",()=>{I.setMode(Q.dataset.setTheme),AW()})}),G.optionsBody.querySelectorAll("[data-set-view]").forEach((Q)=>{Q.addEventListener("click",()=>{let _=Q.dataset.setView;if(_===$.view)return;$.view=_,AW(),E({reset:!0})})}),G.optionsBody.querySelectorAll("[data-bucket-toggle]").forEach((Q)=>{Q.addEventListener("change",()=>{let _=Q.dataset.bucketToggle;if(Q.checked)$.buckets.add(_);else if($.buckets.size>1)$.buckets.delete(_);else{Q.checked=!0;return}n().then(()=>{if(G.optionsDialog.open)AW()}),E({reset:!0})})}),G.optionsBody.querySelector("#zg-rescan-now")?.addEventListener("click",async()=>{await S("/api/rescan",{method:"POST"}),G.optionsDialog.close(),f("Rescanning…"),n()})}function BW(){let W=$.pendingItems.size;if(W===0){G.inlineNewWrap.classList.remove("visible"),G.newDrops.classList.remove("visible");return}let q=new Set,Z=[];for(let z of $.pendingItems.values())if(q.add(`${z.rootConversationId}:${z.folderLabel}:${z.mediaType}`),!Z.includes(z.projectName)&&Z.length<3)Z.push(z.projectName);let K=q.size,Q=K===1&&W===1?"Show 1 new post":K===1?`Show ${W} new items`:`Show ${K} new posts`,_=`<span class="zg-mini-avatars">${Z.map((z)=>{return`<span class="zg-mini-avatar ${Boolean(XW(z))?"has-icon":""}" style="background:${_W(z)}">${zW(z)}</span>`}).join("")}</span>`;G.inlineNewBtn.innerHTML=`${_}<span>${Q}</span>`,G.inlineNewWrap.classList.add("visible"),G.newDrops.innerHTML=`${j.arrowUp}${_}<span>${K===1?`${W} new`:`${K} new posts`}</span>`,G.newDrops.classList.toggle("visible",window.scrollY>170)}window.addEventListener("scroll",()=>{if($.pendingItems.size>0)G.newDrops.classList.toggle("visible",window.scrollY>170)},{passive:!0});function Zq(W,q){let Z=W.items[0];if(W.mediaType==="image"){let _=W.items.slice(0,4),z=W.items.length-4,F=`count-${_.length}`,Y=_.map((J,U)=>{let V=_.length===1&&J.width&&J.height?`aspect-ratio:${J.width}/${J.height};`:"",D=q&&U===0?"":'loading="lazy"',L=U===3&&z>0?`<div class="zg-more-overlay">+${z}</div>`:"";return`<div class="zg-photo" data-open-post="${W.postId}" data-open-idx="${U}" data-item-id="${J.id}">
+            <img ${r(GW(J))} alt="${k(J.filename)}" ${D} decoding="async" style="${V}">
+            ${L}
+          </div>`}).join("");return`<div class="zg-collage ${F}">${Y}</div>`}if(W.mediaType==="video"){let _=Z.width||960,z=Z.height||540;if(N)return`
+          <div class="zg-video-wrap" data-open-post="${W.postId}" data-open-idx="0" data-item-id="${Z.id}" title="Tap to watch">
+            <img ${r(GW(Z))} alt="${k(Z.filename)}" style="inline-size:100%;aspect-ratio:${_}/${z};object-fit:cover">
+            <div class="zg-video-overlay-bar">
+              <span class="zg-video-pill">${Z.durationSec?w(Z.durationSec):"Video"}</span>
+            </div>
+          </div>
+        `;return`
+        <div class="zg-video-wrap" data-open-post="${W.postId}" data-open-idx="0" data-item-id="${Z.id}" title="Tap to watch full screen">
+          <video autoplay muted loop playsinline webkit-playsinline width="${_}" height="${z}" poster="${rW(Z)}" preload="metadata" src="${d(Z)}"></video>
+          <div class="zg-video-overlay-bar">
+            <span class="zg-video-pill">${Z.durationSec?w(Z.durationSec):"Video"}</span>
+            <button type="button" class="zg-video-mute-btn" data-inline-mute aria-label="Unmute video" title="Unmute">${j.volOff}</button>
+          </div>
+        </div>
+      `}let K=Array.from({length:48},(_,z)=>`<span class="zg-wave-bar" style="block-size:${18+Math.round(44*Math.abs(Math.sin(z*0.4)))}%"></span>`).join(""),Q=q?"":'loading="lazy"';return`
+      <div class="zg-audio-card" data-item-id="${Z.id}">
+        <div class="zg-audio-top">
+          <button type="button" class="zg-audio-play" data-audio-toggle="${Z.id}" aria-label="Play audio">${j.play}</button>
+          <div class="zg-audio-info">
+            <div class="zg-audio-name">${k(Z.filename)}</div>
+            <div class="zg-audio-sub">
+              <span>${Z.ext.slice(1).toUpperCase()}</span>
+              <span> · </span>
+              <span data-audio-dur>${Z.durationSec?w(Z.durationSec):"…"}</span>
+            </div>
+          </div>
+        </div>
+        <div class="zg-waveform" data-wave-id="${Z.id}" title="Click to seek">${K}</div>
+        <audio class="zg-audio-native" controls ${Q} preload="metadata" ${N?`data-zg-audio="${k(i(Z))}"`:`src="${d(Z)}"`}></audio>
+      </div>
+    `}function Kq(W){let q=W.querySelector("video");if(q){q.muted=!0,q.defaultMuted=!0,q.playsInline=!0,yq.observe(q);let _=W.querySelector("[data-inline-mute]"),z=()=>{if(!_)return;_.innerHTML=q.muted?j.volOff:j.volOn,_.classList.toggle("unmuted",!q.muted),_.setAttribute("aria-label",q.muted?"Unmute video":"Mute video"),_.title=q.muted?"Unmute":"Mute"};z(),_?.addEventListener("click",(F)=>{F.stopPropagation();let Y=!q.muted;if(!Y){for(let J of G.content.querySelectorAll("video"))if(J!==q&&!J.muted){J.muted=!0;let U=J.closest(".zg-video-wrap")?.querySelector("[data-inline-mute]");if(U)U.innerHTML=j.volOff,U.classList.remove("unmuted")}}if(q.muted=Y,q.paused)q.play().catch(()=>{});z()})}let Z=W.querySelector("audio"),K=W.querySelector(".zg-waveform"),Q=W.querySelector("[data-audio-toggle]");if(Z&&K&&Q){fq.observe(K);let _=async()=>{if(!N||Z.src)return;let z=Z.dataset.zgAudio;if(!z)return;let F=await c(z,6291456);if(F)Z.src=F};Q.addEventListener("click",async()=>{if(Z.paused){for(let z of G.content.querySelectorAll("audio"))if(z!==Z)z.pause();await _(),Z.play().catch(()=>{})}else Z.pause()}),Z.addEventListener("play",()=>{Q.innerHTML=j.pause,Q.setAttribute("aria-label","Pause audio")}),Z.addEventListener("pause",()=>{Q.innerHTML=j.play,Q.setAttribute("aria-label","Play audio")}),Z.addEventListener("timeupdate",()=>{let z=Z.duration?Z.currentTime/Z.duration:0,F=K.querySelectorAll(".zg-wave-bar"),Y=Math.floor(z*F.length);F.forEach((J,U)=>J.classList.toggle("played",U<=Y&&z>0))}),K.addEventListener("click",(z)=>{let F=K.getBoundingClientRect(),Y=Math.max(0,Math.min(1,(z.clientX-F.left)/F.width));if(Z.duration&&Number.isFinite(Z.duration)){if(Z.currentTime=Y*Z.duration,Z.paused)Z.play().catch(()=>{})}else Z.play().catch(()=>{})})}}function Qq(W,q){if(!q||q==="Artifacts")return`@${W}`;if(q==="Step Media")return"@thread";if(q==="Browser Captures"||q==="Browser Evidence")return"@browser";if(q==="Uploads")return"@upload";return`@${q.replace(/^scratch\//,"")}`}function gW(W,q,{entering:Z=!1}={}){let K=W.items[0],Q=q<2,_=Qq(W.projectName,W.folderLabel),z=W.items.reduce((J,U)=>J+(U.commentCount||0),0),F=document.createElement("article");F.className=Z?"zg-tweet zg-entering":"zg-tweet",F.dataset.postId=W.postId,F.dataset.itemIds=W.items.map((J)=>J.id).join(",");let Y=Boolean(XW(W.projectName));return F.innerHTML=`
+      <button type="button" class="zg-avatar ${Y?"has-icon":""}" data-filter-project="${k(W.projectName)}" style="background:${_W(W.projectName)}" title="Filter by ${k(W.projectName)}">
+        ${zW(W.projectName)}
+        ${W.isLive?'<span class="zg-avatar-live" title="Thread active"></span>':""}
+      </button>
+
+      <div class="zg-tweet-body">
+        <div class="zg-author-row">
+          <button type="button" class="zg-author-name" data-filter-project="${k(W.projectName)}">${k(W.projectName)}</button>
+          <span class="zg-handle" title="${k(W.folderLabel)}">${k(_)}</span>
+          <span class="zg-dot-sep">·</span>
+          <time class="zg-time" title="${new Date(W.createdAt).toLocaleString()}">${kW(W.createdAt)}</time>
+        </div>
+
+        <button type="button" class="zg-tweet-text-btn" data-open-thread="${k(W.rootConversationId)}" title="Open conversation thread">${k(W.threadTitle)}</button>
+
+        <div class="zg-media-box">${Zq(W,Q)}</div>
+
+        <div class="zg-actions">
+          <button type="button" class="zg-act-btn" data-comment-post="${W.postId}" aria-label="Comment" title="Comment">
+            ${j.comment}
+            <span data-post-comment-count="${W.postId}">${z>0?z:""}</span>
+          </button>
+          <button type="button" class="zg-act-btn ${K.starred?"starred":""}" data-star-id="${K.id}" aria-label="Star" aria-pressed="${K.starred}">
+            ${K.starred?j.starFilled:j.star}
+          </button>
+          <button type="button" class="zg-act-btn" data-open-post="${W.postId}" data-open-idx="0" aria-label="Open media viewer" title="Open viewer">
+            ${j.expand}
+            ${W.items.length>1?`<span>${W.items.length}</span>`:""}
+          </button>
+          <button type="button" class="zg-act-btn" data-copy-title="${k(W.threadTitle)}" aria-label="Copy title for ⌘K jump" title="Copy title for ⌘K in Antigravity">
+            ${j.shareLink}
+          </button>
+          <a class="zg-act-btn" href="${d(K,!0)}" download="${k(K.filename)}" data-download-item="${K.id}" aria-label="Save" title="Save">
+            ${j.download}
+          </a>
+        </div>
+      </div>
+    `,Kq(F),F}function IW(W,q,{entering:Z=!1}={}){let K=W.items[0],Q=document.createElement("article");if(Q.className=Z?"zg-tile zg-entering":"zg-tile",Q.dataset.postId=W.postId,Q.dataset.itemIds=K.id,Q.dataset.openPost=W.postId,Q.dataset.openIdx="0",K.mediaType==="audio")return Q.innerHTML=`
+        <div class="zg-tile-audio">
+          <div style="display:grid;place-items:center;gap:0.4rem;max-inline-size:100%">
+            <div style="inline-size:36px;block-size:36px;border-radius:50%;background:var(--zg-accent-soft);color:var(--zg-accent);display:grid;place-items:center">${j.play}</div>
+            <div style="font-size:0.72rem;font-weight:500;max-inline-size:100%;overflow:clip;text-overflow:ellipsis;white-space:nowrap">${k(K.filename)}</div>
+          </div>
+        </div>
+        <button type="button" class="zg-tile-star ${K.starred?"starred":""}" data-star-id="${K.id}" aria-label="Star">
+          ${K.starred?j.starFilled:j.star}
+        </button>
+      `,Q;let _=K.mediaType==="video"?`<span class="zg-tile-pill">${K.durationSec?w(K.durationSec):"Video"}</span>`:"";return Q.innerHTML=`
+      <img ${r(GW(K))} alt="${k(K.filename)}" ${q<9?"":'loading="lazy"'} decoding="async">
+      ${_}
+      <button type="button" class="zg-tile-star ${K.starred?"starred":""}" data-star-id="${K.id}" aria-label="Star">
+        ${K.starred?j.starFilled:j.star}
+      </button>
+    `,Q}function bW({append:W=!1,newPosts:q=[]}={}){if(G.content.className=$.view==="grid"?"zg-media-grid":"zg-feed",!W)G.content.innerHTML="";let Z=W?q:$.posts;if(!W&&Z.length===0){G.content.className="zg-feed",G.content.innerHTML=`
+        <div class="zg-empty">
+          <h2>Nothing here yet</h2>
+          <p>Switch tabs, pick another project, or let Antigravity generate new media.</p>
+        </div>
+      `,G.sentinel.textContent="";return}let K=document.createDocumentFragment(),Q=W?$.posts.length-q.length:0;Z.forEach((_,z)=>{K.appendChild($.view==="grid"?IW(_,Q+z):gW(_,Q+z))}),G.content.appendChild(K),G.sentinel.textContent=$.nextCursor?"Loading…":""}function TW(W=""){let q=new URLSearchParams;if(q.set("buckets",Array.from($.buckets).join(",")||"creations"),$.project!=="all")q.set("project",$.project);if($.conversationId)q.set("conversationId",$.conversationId);if($.starredOnly)q.set("starred","1");else if($.type!=="all")q.set("type",$.type);if($.search.trim())q.set("search",$.search.trim());if(q.set("grouped",$.view==="feed"?"1":"0"),q.set("limit",$.view==="grid"?"36":"18"),W)q.set("cursor",W);return q}function wW(){if(!$.conversationId){G.threadBanner.hidden=!0;return}G.threadBanner.hidden=!1,G.threadBannerTitle.textContent=$.conversationTitle||`Thread ${$.conversationId.slice(0,8)}`}function Sq(W,q){$.conversationId=W||"",$.conversationTitle=q||"",wW(),E({reset:!0}),window.scrollTo({top:0,behavior:"smooth"})}async function vW(W){let q=String(W||"").trim();if(!q)return;await s(q,"Copied title — press ⌘K, ⌘V, ↩ in Antigravity")}function EW(){let W=$.threadView.attachedMedia;if(!W){G.tvAttach.hidden=!0;return}G.tvAttach.hidden=!1,G.tvAttachLabel.textContent=`\uD83D\uDCCE ${W.filename}`}function uW(W,{scrollBottom:q=!1}={}){let Z=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-140;$.threadView.inlinePosts.clear();let K=Boolean(W.hasIcon||XW(W.projectName));if(W.hasIcon&&!$.projectIcons.has(W.projectName))$.projectIcons.set(W.projectName,W.iconVersion||1);if(G.tvAvatar.innerHTML=`<span class="zg-avatar ${K?"has-icon":""}" style="inline-size:32px;block-size:32px;font-size:0.72rem;background:${_W(W.projectName)}">${zW(W.projectName)}</span>`,G.tvTitle.textContent=W.threadTitle||`Thread ${W.conversationId.slice(0,8)}`,G.tvSub.innerHTML=`
+      <span>${k(W.projectName)}</span>
+      <span>·</span>
+      ${W.isLive?'<span style="color:var(--zg-live);font-weight:600">Running</span>':`<span>${W.totalMessages||0} messages</span>`}
+    `,$.agentApiAvailable=Boolean(W.canSendMessage),G.tvInput.placeholder=W.isLive?"Queue a message while running…":"Message this thread…",W.canSendMessage||O?.canSendToThread)G.tvBridgeHint.hidden=!0;else G.tvBridgeHint.hidden=!1,G.tvBridgeHint.innerHTML="<span>Enable <strong>ZeroGravity Thread Bridge</strong> sidecar in Antigravity to send live — or send to copy & jump via ⌘K.</span>";let Q=[...W.messages||[]],_=new Set(Q.filter((Y)=>Y.role==="user").map((Y)=>Y.text.trim()));$.threadView.optimistic=$.threadView.optimistic.filter((Y)=>!_.has(Y.text.trim()));let z=document.createDocumentFragment();if(Q.length===0&&$.threadView.optimistic.length===0){let Y=document.createElement("div");Y.className="zg-empty",Y.innerHTML="<h2>No transcript messages yet</h2><p>Send a message below to wake this thread up.</p>",z.appendChild(Y)}let F=(Y,J=!1)=>{let U=document.createElement("div");if(U.className=`zg-msg ${Y.role}`,Y.role==="user")U.innerHTML=`
+          <div class="zg-msg-bubble ${J?"optimistic":""}">${k(Y.text)}</div>
+          <div class="zg-msg-meta">${J?"Queued / Sending…":Y.createdAt?kW(Y.createdAt):""}</div>
+        `;else{let V="";if(Y.media&&Y.media.length>0){let L=`tv_${Y.id}`,C={postId:L,projectName:W.projectName,conversationId:W.conversationId,rootConversationId:W.conversationId,threadTitle:W.threadTitle,threadPreview:"",folderLabel:Y.media[0].folderLabel||"Artifacts",mediaType:Y.media[0].mediaType,createdAt:Y.media[0].mtimeMs,items:Y.media};$.threadView.inlinePosts.set(L,C),V=`<div class="zg-media-box" style="inline-size:100%">${Zq(C,!1)}</div>`}let D=[];if(Y.toolSteps>0)D.push(`<span class="zg-tool-pill">Used ${Y.toolSteps} ${Y.toolSteps===1?"tool":"tools"}</span>`);if(Y.createdAt)D.push(`<span>${kW(Y.createdAt)}</span>`);U.innerHTML=`
+          ${D.length?`<div class="zg-msg-meta">${D.join("")}</div>`:""}
+          ${Y.text?`<div class="zg-msg-assistant-body">${wq(Y.text)}</div>`:""}
+          ${V}
+        `,Kq(U)}z.appendChild(U)};for(let Y of Q)F(Y,!1);for(let Y of $.threadView.optimistic)F(Y,!0);if(W.isLive){let Y=document.createElement("div");Y.className="zg-thread-working",Y.innerHTML=`<span class="zg-live-dot scanning"></span><span>Agent is running…${W.pendingToolSteps?` (${W.pendingToolSteps} tool calls)`:""}</span>`,z.appendChild(Y)}if(G.tvStream.innerHTML="",G.tvStream.appendChild(z),q||Z)requestAnimationFrame(()=>{window.scrollTo({top:document.documentElement.scrollHeight,behavior:q?"instant":"smooth"})})}async function hW({initial:W=!1}={}){let q=$.threadView.conversationId;if(!q||!$.threadView.open)return;try{let Z=await S(`/api/conversations/${encodeURIComponent(q)}/thread`),K=Z.messages?.[Z.messages.length-1],Q=`${Z.totalMessages}:${Z.totalMedia}:${Z.isLive}:${Z.pendingToolSteps}:${Z.canSendMessage}:${K?.id||""}:${K?.text?.length||0}`;if(!W&&Q===$.threadView.signature)return;$.threadView.signature=Q,$.threadView.data=Z,uW(Z,{scrollBottom:W})}catch{if(W)G.tvStream.innerHTML='<div class="zg-empty"><h2>Could not load thread</h2><p>Check that ZeroGravity server is running.</p></div>'}}function YW(W,{attachedMedia:q=null}={}){if(!W)return;$.timelineScrollY=window.scrollY;for(let Z of G.content.querySelectorAll("video"))Z.pause();$.threadView.open=!0,$.threadView.conversationId=W,$.threadView.signature="",$.threadView.optimistic=[],$.threadView.attachedMedia=q||null,G.timelineView.hidden=!0,G.threadView.hidden=!1,G.tvStream.innerHTML='<div class="zg-empty"><p>Loading conversation…</p></div>',EW(),hW({initial:!0}),clearInterval($.threadView.pollTimer),$.threadView.pollTimer=setInterval(()=>{if($.threadView.open)hW({initial:!1})},3000)}function _q(){if(!$.threadView.open)return;if($.threadView.open=!1,$.threadView.conversationId="",$.threadView.attachedMedia=null,clearInterval($.threadView.pollTimer),$.threadView.pollTimer=null,G.threadView.hidden=!0,G.timelineView.hidden=!1,window.scrollTo({top:$.timelineScrollY,behavior:"instant"}),!ZW){for(let W of HW)if(W.isConnected)W.play().catch(()=>{})}}async function Xq(W,q,{mediaId:Z="",rawNote:K="",videoTimeSec:Q=null}={}){return S(`/api/conversations/${encodeURIComponent(W)}/message`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:q,mediaId:Z,rawNote:K,videoTimeSec:Q})})}async function Cq(){if($.loading)return;$.loading=!0;try{let W=await S(`/api/feed?${TW().toString()}`),q=W.posts||[];if($.posts.length===0){$.posts=q,$.nextCursor=W.nextCursor||null,bW({append:!1});return}let Z=new Map;for(let F of G.content.children){let Y=(F.dataset.itemIds||"").split(",").filter(Boolean);for(let J of Y)Z.set(J,F)}let K=new Set;for(let F of q)for(let Y of F.items)K.add(Y.id);let Q=$.posts.filter((F)=>!F.items.some((Y)=>K.has(Y.id)));if($.posts=[...q,...Q],!$.nextCursor&&W.nextCursor)$.nextCursor=W.nextCursor;let _=G.content.firstChild,z=new Set;for(let F=0;F<q.length;F+=1){let Y=q[F],J=Y.items.map((V)=>V.id).join(","),U=null;for(let V of Y.items){let D=Z.get(V.id);if(D&&!z.has(D)){U=D;break}}if(U)if(z.add(U),U.dataset.itemIds===J)if(U!==_)G.content.insertBefore(U,_);else _=U.nextSibling;else{let V=new Map;U.querySelectorAll(".zg-photo[data-item-id] img").forEach((L)=>{V.set(L.closest(".zg-photo").dataset.itemId,L)});let D=$.view==="grid"?IW(Y,F,{entering:!1}):gW(Y,F,{entering:!1});if($.view==="feed")D.querySelectorAll(".zg-photo[data-item-id]").forEach((L)=>{let C=V.get(L.dataset.itemId);if(C&&C.complete){let R=L.querySelector("img");if(R)C.style.cssText=R.style.cssText,R.replaceWith(C)}});G.content.insertBefore(D,_),U.remove()}else{let V=$.view==="grid"?IW(Y,F,{entering:!0}):gW(Y,F,{entering:!0});G.content.insertBefore(V,_)}}}catch{}finally{$.loading=!1,$.pendingItems.clear(),BW()}}let cW=null;function JW(W=1200){if(cW)return;cW=setTimeout(()=>{cW=null,n()},W)}async function n(){try{let W=Array.from($.buckets).join(",")||"creations",q=await S(`/api/stats?buckets=${encodeURIComponent(W)}`),Z=$.projectIcons.size;if($.stats=q,$.isRemote=Boolean(q.isRemote),typeof q.isLocalMachine==="boolean")$.isLocalMachine=q.isLocalMachine;$.projectIcons.clear();for(let K of q.projects||[])if(K.hasIcon)$.projectIcons.set(K.name,K.iconVersion||1);if(KW(),G.projectDialog.open)Gq();if(Z===0&&$.projectIcons.size>0&&$.posts.length>0&&$.view==="feed")for(let K of G.content.querySelectorAll(".zg-avatar[data-filter-project]")){let Q=K.dataset.filterProject,_=DW(Q);if(_&&!K.classList.contains("has-icon")){K.classList.add("has-icon");let z=K.querySelector(".zg-avatar-live")?.outerHTML||"";K.innerHTML=`<img class="zg-avatar-img" ${r(_)} alt="${k(Q)}" loading="lazy">${z}`}}if(q.scanning)G.liveDot.className="zg-live-dot scanning",G.liveDot.title="Indexing…";else if($.connected)G.liveDot.className="zg-live-dot",G.liveDot.title=`Live · ${q.total.toLocaleString()} items`}catch{}}async function E({reset:W=!0}={}){if($.loading)return;if(!W&&!$.nextCursor)return;$.loading=!0;try{let q=TW(W?"":$.nextCursor||""),Z=await S(`/api/feed?${q.toString()}`);if(W)$.posts=Z.posts||[],$.pendingItems.clear(),BW(),bW({append:!1});else{let K=Z.posts||[];$.posts.push(...K),bW({append:!0,newPosts:K})}if($.nextCursor=Z.nextCursor||null,!$.nextCursor)G.sentinel.textContent=""}catch{if(W)G.content.innerHTML=`
+          <div class="zg-empty">
+            <h2>Couldn't reach ZeroGravity</h2>
+            <p>Make sure ZeroGravity is running on your Mac (or start the Cloudflare Tunnel for mobile access).</p>
+            <button type="button" class="zg-btn-tonal" id="zg-retry-feed" style="margin-block-start:0.85rem">Retry</button>
+          </div>
+        `,G.content.querySelector("#zg-retry-feed")?.addEventListener("click",()=>{n(),E({reset:!0})})}finally{$.loading=!1}}async function NW(W){let q=null;for(let K of $.posts)for(let Q of K.items)if(Q.id===W)q=Q;let Z=q?!q.starred:!0;try{let K=await S(`/api/media/${W}/star`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({starred:Z})});for(let Q of $.posts)for(let _ of Q.items)if(_.id===W)_.starred=K.starred;for(let Q of X.querySelectorAll(`[data-star-id="${W}"]`))Q.classList.toggle("starred",K.starred),Q.setAttribute("aria-pressed",String(K.starred)),Q.innerHTML=K.starred?j.starFilled:j.star;if(G.viewer.open){let Q=$.viewer.items[$.viewer.index];if(Q?.id===W)Q.starred=K.starred,Jq(Q)}f(K.starred?"Starred":"Unstarred")}catch{f("Could not update star")}}function OW(W,q,Z=!1){for(let K of $.posts){let Q=!1;for(let _ of K.items)if(_.id===W)_.commentCount=Z?q:Math.max(0,(_.commentCount||0)+q),Q=!0;if(Q){let _=K.items.reduce((F,Y)=>F+(Y.commentCount||0),0),z=G.content.querySelector(`[data-post-comment-count="${K.postId}"]`);if(z)z.textContent=_>0?String(_):""}}}let P=null,zq=null;function Yq(W){G.playHud.innerHTML=W,G.playHud.classList.add("visible"),clearTimeout(zq),zq=setTimeout(()=>G.playHud.classList.remove("visible"),550)}function Jq(W){G.vStar.classList.toggle("starred",W.starred),G.vStar.innerHTML=`${W.starred?j.starFilled:j.star}<span>${W.starred?"Starred":"Star"}</span>`}function RW(W){let q=W?.commentCount||$.viewer.comments.length||0;G.vCommentCount.textContent=q>0?String(q):"Comment"}function QW(W){if($.viewer.panel=W,G.viewer.dataset.panel=W,G.vInfo.classList.toggle("active",W==="info"),G.vComment.classList.toggle("active",W==="comments"),W==="info")Rq();else if(W==="comments")o()}function VW(W){$.viewer.zoomed=W,G.viewerCanvas.classList.toggle("zoomed",W),G.vZoom.classList.toggle("active",W),G.vZoom.innerHTML=W?j.zoomOut:j.zoomIn}function p(){let W=P;if(!W)return;let q=Number.isFinite(W.duration)&&W.duration>0?W.duration:0,Z=W.currentTime||0,K=q?Math.min(100,Z/q*100):0;if(G.scrubFill.style.inlineSize=`${K}%`,G.scrubTrack.setAttribute("aria-valuenow",String(Math.round(K))),G.tPlay.innerHTML=W.paused?j.play:j.pause,G.tMute.innerHTML=W.muted?j.volOff:j.volOn,G.tRate.textContent=`${yW[$.viewer.rateIdx]}x`,$.viewer.showRemaining&&q)G.tTime.textContent=`-${w(Math.max(0,q-Z))}`;else G.tTime.textContent=q?`${w(Z)} / ${w(q)}`:w(Z);let Q=G.drawerContent.querySelector("#zg-comment-ts-chip");if(Q)Q.textContent=$.viewer.attachTimestamp?`@ ${w(Z)}`:"No timestamp"}function Rq(){let W=$.viewer.items[$.viewer.index];if(!W)return;let q=$.viewer.post;G.viewerTitle.textContent=W.filename,G.drawerContent.innerHTML=`
+      <div class="zg-lb-body">
+        <dl class="zg-meta-list">
+          <dt>Project</dt><dd>${k(W.projectName)}</dd>
+          <dt>Thread</dt><dd>${k(W.threadTitle)}</dd>
+          ${W.subagentLabel?`<dt>Subagent</dt><dd>${k(W.subagentLabel)}</dd>`:""}
+          <dt>Folder</dt><dd>${k(W.folderLabel)}</dd>
+          <dt>Created</dt><dd>${new Date(W.mtimeMs).toLocaleString()}</dd>
+          <dt>Size</dt><dd>${vq(W.sizeBytes)}${W.width&&W.height?` · ${W.width}×${W.height}`:""}${W.durationSec?` · ${w(W.durationSec)}`:""}</dd>
+          <dt>Path</dt><dd><code style="font-family:var(--zg-mono);font-size:0.74rem">${k(W.relPath)}</code></dd>
+        </dl>
+        ${q?.threadPreview?`<p style="margin:0;color:var(--zg-text-2);font-size:0.8rem;line-height:1.5">${k(q.threadPreview)}</p>`:""}
+      </div>
+      <div class="zg-lb-actions">
+        <button type="button" class="zg-btn-primary" id="zg-lb-open-thread">Open thread</button>
+        <button type="button" class="zg-btn-tonal" id="zg-lb-copy">Copy path</button>
+        ${$.isLocalMachine?'<button type="button" class="zg-btn-tonal" id="zg-lb-finder">Finder</button>':""}
+        ${O?.canOpenFileInAuxPane?'<button type="button" class="zg-btn-tonal" id="zg-lb-open-agy">Open in pane</button>':""}
+      </div>
+    `,G.drawerContent.querySelector("#zg-lb-open-thread")?.addEventListener("click",()=>{G.viewer.close(),YW(W.rootConversationId,{attachedMedia:W})}),G.drawerContent.querySelector("#zg-lb-copy")?.addEventListener("click",()=>{s(W.absPath,"Copied path")}),G.drawerContent.querySelector("#zg-lb-finder")?.addEventListener("click",()=>{Wq(W)}),G.drawerContent.querySelector("#zg-lb-open-agy")?.addEventListener("click",async()=>{await O.openFileInAuxPane(W.absPath)})}async function jq(W){try{let q=await S(`/api/media/${W.id}/comments`);if($.viewer.comments=q.comments||[],W.commentCount=$.viewer.comments.length,OW(W.id,W.commentCount,!0),RW(W),$.viewer.panel==="comments")o()}catch{$.viewer.comments=[]}}function o(){let W=$.viewer.items[$.viewer.index];if(!W)return;G.viewerTitle.textContent=`Comments${$.viewer.comments.length?` (${$.viewer.comments.length})`:""}`;let q=W.mediaType==="video",Z=P?P.currentTime||0:0,K=$.viewer.comments.length===0?`<div style="padding:2rem 0.5rem;text-align:center;color:var(--zg-text-2);font-size:0.84rem">
+            Leave feedback on this ${W.mediaType}. Any Antigravity thread can read it via ZeroGravity comments${O?.canSendToThread?", or send it straight into this thread below":""}.
+          </div>`:$.viewer.comments.map((J)=>{let U=J.videoTimeSec!==null&&J.videoTimeSec!==void 0?`<button type="button" class="zg-comment-ts" data-seek-sec="${J.videoTimeSec}">@ ${w(J.videoTimeSec)}</button>`:"",V=J.status==="resolved"?"Resolved":J.status==="sent"?"Sent":"";return`
+                <div class="zg-comment-card ${J.status==="resolved"?"resolved":""}" data-comment-id="${J.id}">
+                  <div class="zg-comment-meta">
+                    ${U}
+                    <span>${kW(J.createdAt)}</span>
+                    ${V?`<span class="zg-comment-status">${V}</span>`:""}
+                  </div>
+                  <div class="zg-comment-body">${k(J.body)}</div>
+                  <div class="zg-comment-foot">
+                    ${O?.canSendToThread?`<button type="button" data-send-comment="${J.id}">Send to thread</button>`:""}
+                    <button type="button" data-copy-comment="${J.id}">Copy</button>
+                    <button type="button" data-toggle-resolve="${J.id}" data-cur-status="${J.status}">${J.status==="resolved"?"Reopen":"Resolve"}</button>
+                    <button type="button" data-del-comment="${J.id}" style="margin-inline-start:auto">Delete</button>
+                  </div>
+                </div>
+              `}).join(""),Q=Boolean($.agentApiAvailable||O?.canSendToThread);G.drawerContent.innerHTML=`
+      <div class="zg-comments-list" id="zg-comments-list">${K}</div>
+      <form class="zg-comment-composer" id="zg-comment-form">
+        <textarea class="zg-comment-textarea" id="zg-comment-input" placeholder="Comment on ${k(W.filename)}…" required></textarea>
+        <div class="zg-composer-bar">
+          ${q?`<button type="button" class="zg-comment-ts" id="zg-comment-ts-chip" title="Toggle timestamp attachment">${$.viewer.attachTimestamp?`@ ${w(Z)}`:"No timestamp"}</button>`:""}
+          <span style="margin-inline-start:auto;display:inline-flex;gap:0.4rem">
+            ${Q?`<button type="button" class="zg-btn-tonal" id="zg-comment-post-only">Save</button>
+                   <button type="submit" class="zg-btn-primary" data-mode="send">Send to thread</button>`:'<button type="submit" class="zg-btn-primary">Post comment</button>'}
+          </span>
+        </div>
+      </form>
+    `;let _=G.drawerContent.querySelector("#zg-comments-list"),z=G.drawerContent.querySelector("#zg-comment-form"),F=G.drawerContent.querySelector("#zg-comment-input");G.drawerContent.querySelector("#zg-comment-ts-chip")?.addEventListener("click",(J)=>{$.viewer.attachTimestamp=!$.viewer.attachTimestamp;let U=P?P.currentTime||0:0;J.currentTarget.textContent=$.viewer.attachTimestamp?`@ ${w(U)}`:"No timestamp"});async function Y({sendToThread:J=!1}={}){let U=F.value.trim();if(!U)return;let V=q&&$.viewer.attachTimestamp&&P?Number((P.currentTime||0).toFixed(2)):null;try{let D=fW(W,U,V);if(J&&$.agentApiAvailable){await Xq(W.rootConversationId,D,{mediaId:W.id,rawNote:U,videoTimeSec:V}),await jq(W),f("Sent to Antigravity thread");return}let L=await S(`/api/media/${W.id}/comments`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body:U,videoTimeSec:V,status:J?"sent":"open"})});if($.viewer.comments.push(L.comment),W.commentCount=$.viewer.comments.length,OW(W.id,W.commentCount,!0),RW(W),J&&O?.canSendToThread)await O.sendToThread(D),f("Sent comment to Antigravity thread");else f("Comment saved");o()}catch(D){f(D?.message||"Could not save comment")}}z?.addEventListener("submit",(J)=>{J.preventDefault(),Y({sendToThread:Q})}),G.drawerContent.querySelector("#zg-comment-post-only")?.addEventListener("click",()=>{Y({sendToThread:!1})}),F?.addEventListener("keydown",(J)=>{if((J.metaKey||J.ctrlKey)&&J.key==="Enter")J.preventDefault(),Y({sendToThread:Q})}),_?.addEventListener("click",async(J)=>{let U=J.target.closest("[data-seek-sec]");if(U&&P){P.currentTime=Number(U.dataset.seekSec),P.play().catch(()=>{});return}let V=J.target.closest("[data-send-comment]");if(V&&O?.canSendToThread){let R=$.viewer.comments.find((y)=>y.id===V.dataset.sendComment);if(!R)return;await O.sendToThread(fW(W,R.body,R.videoTimeSec)),await S(`/api/comments/${R.id}/sent`,{method:"POST"}),R.status="sent",o(),f("Sent to Antigravity thread");return}let D=J.target.closest("[data-copy-comment]");if(D){let R=$.viewer.comments.find((x)=>x.id===D.dataset.copyComment);if(!R)return;let y=fW(W,R.body,R.videoTimeSec);await s(y,"Copied for Antigravity thread");return}let L=J.target.closest("[data-toggle-resolve]");if(L){let R=L.dataset.toggleResolve,y=L.dataset.curStatus==="resolved"?"reopen":"resolve",x=await S(`/api/comments/${R}/${y}`,{method:"POST"}),u=$.viewer.comments.find((a)=>a.id===R);if(u&&x.comment)u.status=x.comment.status;o();return}let C=J.target.closest("[data-del-comment]");if(C){let R=C.dataset.delComment;await S(`/api/comments/${R}`,{method:"DELETE"}),$.viewer.comments=$.viewer.comments.filter((y)=>y.id!==R),W.commentCount=$.viewer.comments.length,OW(W.id,W.commentCount,!0),RW(W),o()}})}function xq(){let{items:W,index:q}=$.viewer;if(W.length<=1)return;for(let Z of[-1,1]){let K=W[(q+Z+W.length)%W.length];if(K&&K.mediaType==="image")if(N)c(i(K));else{let Q=new Image;Q.src=d(K)}}}function pW({direction:W=0,startOffsetPx:q=0,resumeTime:Z=0}={}){let{items:K,index:Q}=$.viewer,_=K[Q];if(!_)return;P=null,VW(!1);let z=K.length>1;if(G.viewerCounter.hidden=!z,z)G.viewerCounter.textContent=`${Q+1} / ${K.length}`;G.vPrev.hidden=!z,G.vNext.hidden=!z,G.vZoom.hidden=_.mediaType!=="image";let F=Qq(_.projectName,_.folderLabel),Y=Boolean(XW(_.projectName));G.vAuthor.innerHTML=`
+      <span class="zg-avatar ${Y?"has-icon":""}" style="inline-size:36px;block-size:36px;font-size:0.74rem;background:${_W(_.projectName)}">${zW(_.projectName)}</span>
+      <div class="zg-v-author-text">
+        <span class="zg-v-author-name">${k(_.projectName)}</span>
+        <span class="zg-v-author-handle">${k(F)} · ${kW(_.mtimeMs)}</span>
+      </div>
+    `,G.viewerCaption.textContent=_.threadTitle||_.filename,Jq(_),RW(_),G.vCopyImg.hidden=_.mediaType!=="image";let J=G.viewerCanvas.querySelector(".zg-viewer-slide:not(.exiting)");for(let D of G.viewerCanvas.querySelectorAll(".zg-viewer-slide.exiting"))D.remove();for(let D of G.viewerCanvas.querySelectorAll("video, audio"))D.pause();let U=document.createElement("div");if(U.className="zg-viewer-slide",_.mediaType==="image")G.vTransport.hidden=!0,U.innerHTML=`<img ${r(i(_))} alt="${k(_.filename)}" draggable="false">`,U.querySelector("img")?.addEventListener("dblclick",()=>{VW(!$.viewer.zoomed)});else if(_.mediaType==="video"){G.vTransport.hidden=!1;let D=N?'autoplay loop playsinline webkit-playsinline preload="auto"':`autoplay loop playsinline webkit-playsinline preload="auto" poster="${rW(_)}" src="${d(_)}"`;U.innerHTML=`<video ${D}></video>`;let L=U.querySelector("video");if(P=L,L.playsInline=!0,L.muted=$.viewer.muted,L.playbackRate=yW[$.viewer.rateIdx],N)c(GW(_)).then((C)=>{if(C&&L.isConnected)L.poster=C}),c(i(_),6291456).then((C)=>{if(!L.isConnected)return;if(C)L.src=C,L.play().catch(()=>{L.muted=!0,$.viewer.muted=!0,L.play().catch(()=>{}),p()});else f("Start Cloudflare Tunnel in Connect to stream HD video on mobile")});if(Z>0){let C=()=>{if(Number.isFinite(L.duration)&&Z<L.duration)L.currentTime=Z};if(L.readyState>=1)C();else L.addEventListener("loadedmetadata",C,{once:!0})}L.addEventListener("timeupdate",p),L.addEventListener("loadedmetadata",p),L.addEventListener("play",p),L.addEventListener("pause",p),L.addEventListener("click",()=>{if(L.paused)L.play().catch(()=>{}),Yq(j.play);else L.pause(),Yq(j.pause)}),L.play().catch(()=>{L.muted=!0,$.viewer.muted=!0,L.play().catch(()=>{}),p()}),p()}else if(G.vTransport.hidden=!0,U.innerHTML=`
+        <div style="inline-size:min(90%, 460px);padding:1.6rem;border-radius:20px;background:rgba(255,255,255,0.08);backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:0.9rem;text-align:center">
+          <div style="font-weight:600;font-size:0.95rem">${k(_.filename)}</div>
+          <audio controls autoplay ${N?"":`src="${d(_)}"`} style="inline-size:100%"></audio>
+        </div>
+      `,N){let D=U.querySelector("audio");c(i(_),6291456).then((L)=>{if(L&&D?.isConnected)D.src=L,D.play().catch(()=>{})})}if(W!==0&&!ZW&&J){J.classList.add("exiting"),G.viewerCanvas.appendChild(U);let D=W>0?-90:90,L=W>0?72:-72,C="cubic-bezier(0.22, 1, 0.36, 1)",R=J.animate([{transform:`translate3d(${q}px, 0, 0)`,opacity:1},{transform:`translate3d(${q+D}px, 0, 0)`,opacity:0}],{duration:190,easing:C,fill:"forwards"});R.onfinish=()=>J.remove(),U.animate([{transform:`translate3d(${L}px, 0, 0) scale(0.985)`,opacity:0.2},{transform:"translate3d(0, 0, 0) scale(1)",opacity:1}],{duration:220,easing:C})}else G.viewerCanvas.innerHTML="",G.viewerCanvas.appendChild(U);if(z&&K.length<=40)G.viewerFilmstrip.hidden=!1,G.viewerFilmstrip.innerHTML=K.map((D,L)=>`
+          <button type="button" class="zg-film-thumb ${L===Q?"active":""}" data-film-idx="${L}" aria-label="View item ${L+1}">
+            ${D.mediaType==="audio"?'<span style="display:grid;place-items:center;inline-size:100%;block-size:100%;color:#fff">♪</span>':`<img ${r(GW(D))} alt="" loading="lazy">`}
+          </button>`).join(""),G.viewerFilmstrip.querySelector(".zg-film-thumb.active")?.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});else G.viewerFilmstrip.hidden=!0,G.viewerFilmstrip.innerHTML="";if(xq(),jq(_),$.viewer.panel==="info")Rq();else if($.viewer.panel==="comments")o()}function jW(W,q=0){let Z=$.viewer.items.length;if(Z<=1)return;$.viewer.index=($.viewer.index+W+Z)%Z,pW({direction:W>0?1:-1,startOffsetPx:q})}function mW(W,q=0,{panel:Z="closed"}={}){let K=$.posts.find((z)=>z.postId===W)||$.threadView.inlinePosts.get(W);if(!K)return;let Q=0,_=G.content.querySelector(`[data-post-id="${W}"] video`);if(_&&Number.isFinite(_.currentTime))Q=_.currentTime;for(let z of G.content.querySelectorAll("video"))z.pause();if($.view==="grid"){let z=$.posts.flatMap((Y)=>Y.items),F=z.findIndex((Y)=>Y.id===K.items[0].id);$.viewer={...$.viewer,items:z,index:Math.max(0,F),post:K,panel:Z,zoomed:!1,muted:!1,comments:[]}}else $.viewer={...$.viewer,items:K.items,index:q,post:K,panel:Z,zoomed:!1,muted:!1,comments:[]};if(QW(Z),!G.viewer.open)G.viewer.showModal();pW({direction:0,resumeTime:Q})}let dW=!1;function Fq(W){let q=P;if(!q||!Number.isFinite(q.duration)||q.duration<=0)return;let Z=G.scrubTrack.getBoundingClientRect(),K=Math.max(0,Math.min(1,(W-Z.left)/Z.width));q.currentTime=K*q.duration,p()}G.scrubTrack.addEventListener("pointerdown",(W)=>{dW=!0,G.scrubTrack.setPointerCapture(W.pointerId),Fq(W.clientX)}),G.scrubTrack.addEventListener("pointermove",(W)=>{if(dW)Fq(W.clientX)}),G.scrubTrack.addEventListener("pointerup",()=>{dW=!1}),G.tPlay.addEventListener("click",()=>{if(!P)return;if(P.paused)P.play().catch(()=>{});else P.pause()}),G.tTime.addEventListener("click",()=>{$.viewer.showRemaining=!$.viewer.showRemaining,p()}),G.tRate.addEventListener("click",()=>{if($.viewer.rateIdx=($.viewer.rateIdx+1)%yW.length,P)P.playbackRate=yW[$.viewer.rateIdx];p()}),G.tMute.addEventListener("click",()=>{if($.viewer.muted=!$.viewer.muted,P)P.muted=$.viewer.muted;p()}),G.vPrev.addEventListener("click",()=>jW(-1)),G.vNext.addEventListener("click",()=>jW(1)),G.vZoom.addEventListener("click",()=>VW(!$.viewer.zoomed)),G.vInfo.addEventListener("click",()=>QW($.viewer.panel==="info"?"closed":"info")),G.vComment.addEventListener("click",()=>QW($.viewer.panel==="comments"?"closed":"comments")),G.vDrawerClose.addEventListener("click",()=>QW("closed")),G.vStar.addEventListener("click",()=>{let W=$.viewer.items[$.viewer.index];if(W)NW(W.id)}),G.vCopyImg.addEventListener("click",()=>{let W=$.viewer.items[$.viewer.index];if(W)SW(W)}),G.vDownload.addEventListener("click",()=>{let W=$.viewer.items[$.viewer.index];if(W)CW(W)}),G.vCopyRef.addEventListener("click",()=>{let W=$.viewer.items[$.viewer.index];if(!W)return;let q=W.mediaType==="video"&&P?` (${w(P.currentTime||0)})`:"",Z=`[${W.filename}](file://${W.absPath})${q}`;s(Z,"Copied reference for Antigravity")}),G.viewerFilmstrip.addEventListener("click",(W)=>{let q=W.target.closest("[data-film-idx]");if(!q)return;let Z=Number(q.dataset.filmIdx),K=Z===$.viewer.index?0:Z>$.viewer.index?1:-1;$.viewer.index=Z,pW({direction:K})}),G.viewerCanvas.addEventListener("click",(W)=>{let q=G.viewerCanvas.querySelector(".zg-viewer-slide:not(.exiting)");if((W.target===G.viewerCanvas||W.target===q)&&!$.viewer.zoomed)G.viewer.close()});let T=null;G.viewerStage.addEventListener("touchstart",(W)=>{if($.viewer.zoomed||W.touches.length!==1||W.target.closest(".zg-scrub-track, .zg-filmstrip, button, a")){T=null;return}T={startX:W.touches[0].clientX,startY:W.touches[0].clientY,startT:performance.now(),dx:0,locked:null,slideEl:G.viewerCanvas.querySelector(".zg-viewer-slide:not(.exiting)")}},{passive:!0}),G.viewerStage.addEventListener("touchmove",(W)=>{if(!T||W.touches.length!==1)return;let q=W.touches[0].clientX-T.startX,Z=W.touches[0].clientY-T.startY;if(!T.locked)if(Math.abs(q)>8&&Math.abs(q)>Math.abs(Z)*1.15)T.locked="x";else if(Math.abs(Z)>10){T.locked="y";return}else return;if(T.locked!=="x")return;W.preventDefault();let K=$.viewer.items.length>1,Q=K?q:q*0.28;if(T.dx=Q,T.slideEl){if(T.slideEl.style.transition="none",T.slideEl.style.transform=`translate3d(${Q}px, 0, 0)`,K){let _=Math.max(0.55,1-Math.abs(Q)/520);T.slideEl.style.opacity=String(_)}}},{passive:!1});let Uq=()=>{if(!T)return;let{dx:W,startT:q,locked:Z,slideEl:K}=T;if(T=null,Z!=="x"||!K)return;let Q=Math.max(1,performance.now()-q),_=Math.abs(W)/Q;if($.viewer.items.length>1&&(Math.abs(W)>52||Math.abs(W)>22&&_>0.35))K.style.transition="",jW(W<0?1:-1,W);else K.style.transition="transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease",K.style.transform="translate3d(0, 0, 0)",K.style.opacity="1",setTimeout(()=>{if(K)K.style.transition=""},210)};G.viewerStage.addEventListener("touchend",Uq,{passive:!0}),G.viewerStage.addEventListener("touchcancel",Uq,{passive:!0}),G.viewer.addEventListener("keydown",(W)=>{if(W.target.tagName==="TEXTAREA"||W.target.tagName==="INPUT")return;if(W.target.closest?.(".zg-ctx-menu"))return;if((W.metaKey||W.ctrlKey)&&(W.key==="c"||W.key==="C")){if(window.getSelection?.()?.toString())return;let q=$.viewer.items[$.viewer.index];if(q?.mediaType==="image")W.preventDefault(),SW(q);return}if((W.metaKey||W.ctrlKey)&&(W.key==="s"||W.key==="S")){let q=$.viewer.items[$.viewer.index];if(q)W.preventDefault(),qq(q);return}if(W.key==="ArrowLeft")W.preventDefault(),jW(-1);else if(W.key==="ArrowRight")W.preventDefault(),jW(1);else if(W.key===" "&&P)if(W.preventDefault(),P.paused)P.play().catch(()=>{});else P.pause();else if(W.key==="c"||W.key==="C")W.preventDefault(),QW($.viewer.panel==="comments"?"closed":"comments");else if(W.key==="i"||W.key==="I")W.preventDefault(),QW($.viewer.panel==="info"?"closed":"info");else if(W.key==="s"||W.key==="S"){W.preventDefault();let q=$.viewer.items[$.viewer.index];if(q)NW(q.id)}else if((W.key==="z"||W.key==="Z")&&!G.vZoom.hidden)W.preventDefault(),VW(!$.viewer.zoomed)}),G.viewer.addEventListener("close",()=>{for(let W of G.viewerCanvas.querySelectorAll("video, audio"))W.pause();if(P=null,!ZW){for(let W of HW)if(W.isConnected)W.play().catch(()=>{})}});async function WW(){G.shareBody.innerHTML='<div style="color:var(--zg-text-2)">Loading…</div>';try{let W=await S("/api/network"),q=W.tunnel?.status==="running",Z=W.tunnel?.status==="starting"||W.tunnel?.status==="reconnecting";G.shareBody.innerHTML=`
+        ${$.deferredInstallPrompt?`<div class="zg-net-card" style="justify-content:space-between">
+                <div style="font-size:0.84rem"><strong>Install ZeroGravity</strong><div style="color:var(--zg-text-2);font-size:0.78rem">Add as a standalone app</div></div>
+                <button type="button" class="zg-btn-primary" id="zg-install-pwa">Install</button>
+              </div>`:""}
+
+        <div class="zg-net-card">
+          <div class="zg-qr-box" title="Scan on Wi-Fi">${W.lanQrSvg||""}</div>
+          <div class="zg-net-info">
+            <div class="zg-net-title">Local Wi-Fi</div>
+            <div style="font-size:0.78rem;color:var(--zg-text-2)">Scan with your phone on the same network.</div>
+            <div class="zg-url-row">
+              <div class="zg-code-box">${k(W.lanUrl)}</div>
+              <button type="button" class="zg-btn-tonal" data-copy-text="${k(W.lanUrl)}">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="zg-net-card">
+          ${q&&W.tunnelQrSvg?`<div class="zg-qr-box">${W.tunnelQrSvg}</div>`:""}
+          <div class="zg-net-info">
+            <div class="zg-net-title">
+              Cloudflare Tunnel
+              <span style="font-size:0.74rem;color:var(--zg-text-2)">· ${k(W.tunnel?.status||"off")}</span>
+            </div>
+            <div style="font-size:0.78rem;color:var(--zg-text-2)">Access remotely over HTTPS with PIN protection.</div>
+
+            ${q&&W.tunnel?.url?`<div class="zg-url-row">
+                    <div class="zg-code-box">${k(W.tunnel.url)}</div>
+                    <button type="button" class="zg-btn-tonal" data-copy-text="${k(W.tunnel.url)}">Copy</button>
+                  </div>`:""}
+
+            ${W.tunnel?.error?`<div style="font-size:0.78rem;color:var(--zg-danger)">${k(W.tunnel.error)}</div>`:""}
+
+            <div class="zg-url-row">
+              <span style="font-size:0.76rem;color:var(--zg-text-2)">PIN</span>
+              <div class="zg-code-box" style="flex:0 0 auto;letter-spacing:0.12em;font-weight:600">${k(W.accessKey)}</div>
+              ${!W.isRemote?`<button type="button" class="zg-btn-tonal" data-copy-text="${k(W.accessKey)}">Copy</button>
+                     <button type="button" class="zg-btn-tonal" id="zg-rotate-key">Rotate</button>`:""}
+            </div>
+
+            ${!W.isRemote?`<div style="display:flex;gap:0.45rem;margin-block-start:0.15rem">
+                    ${q||Z?'<button type="button" class="zg-btn-danger" id="zg-stop-tunnel">Stop tunnel</button>':`<button type="button" class="zg-btn-primary" id="zg-start-quick-tunnel" ${W.tunnel?.available?"":"disabled"}>Start Quick Tunnel</button>`}
+                  </div>
+                  ${!q&&!Z?`<details style="font-size:0.78rem;color:var(--zg-text-2);margin-block-start:0.2rem">
+                          <summary style="cursor:pointer;font-weight:500">Custom named tunnel</summary>
+                          <div style="display:flex;flex-direction:column;gap:0.45rem;margin-block-start:0.5rem">
+                            <input id="zg-cf-token" type="password" placeholder="Tunnel token" class="zg-field">
+                            <input id="zg-cf-url" type="url" placeholder="https://zerogravity.robertbuilt.com" class="zg-field">
+                            <button type="button" class="zg-btn-tonal" id="zg-start-named-tunnel" style="align-self:flex-start">Connect</button>
+                          </div>
+                        </details>`:""}`:""}
+          </div>
+        </div>
+      `,G.shareBody.querySelector("#zg-install-pwa")?.addEventListener("click",async()=>{if(!$.deferredInstallPrompt)return;$.deferredInstallPrompt.prompt(),await $.deferredInstallPrompt.userChoice,$.deferredInstallPrompt=null,WW()}),G.shareBody.querySelectorAll("[data-copy-text]").forEach((K)=>{K.addEventListener("click",()=>{s(K.dataset.copyText,"Copied")})}),G.shareBody.querySelector("#zg-start-quick-tunnel")?.addEventListener("click",async(K)=>{K.currentTarget.disabled=!0,K.currentTarget.textContent="Starting…",await S("/api/tunnel/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"quick"})}),await WW(),n()}),G.shareBody.querySelector("#zg-start-named-tunnel")?.addEventListener("click",async()=>{let K=G.shareBody.querySelector("#zg-cf-token")?.value?.trim()||"",Q=G.shareBody.querySelector("#zg-cf-url")?.value?.trim()||"";if(!K)return f("Enter a tunnel token");await S("/api/tunnel/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"named",token:K,publicUrl:Q})}),await WW(),n()}),G.shareBody.querySelector("#zg-stop-tunnel")?.addEventListener("click",async()=>{await S("/api/tunnel/stop",{method:"POST"}),await WW(),n(),f("Tunnel stopped")}),G.shareBody.querySelector("#zg-rotate-key")?.addEventListener("click",async()=>{await S("/api/auth/rotate",{method:"POST"}),await WW(),f("PIN rotated")})}catch{G.shareBody.innerHTML='<div style="color:var(--zg-danger)">Could not reach ZeroGravity server.</div>'}}G.tabs.addEventListener("click",(W)=>{let q=W.target.closest("[data-type]");if(!q)return;let Z=q.dataset.type;if(Z==="starred")$.starredOnly=!0,$.type="all";else $.starredOnly=!1,$.type=Z;MW(),E({reset:!0})}),G.projTrigger.addEventListener("click",()=>{Gq(),G.projectDialog.showModal()}),G.projList.addEventListener("click",(W)=>{let q=W.target.closest("[data-pick-project]");if(!q)return;$.project=q.dataset.pickProject,G.projectDialog.close(),KW(),E({reset:!0}),window.scrollTo({top:0,behavior:"smooth"})}),G.searchToggle.addEventListener("click",()=>{let W=G.headerRow.classList.toggle("searching");if(G.searchToggle.classList.toggle("active",W),W)G.search.focus()}),G.searchClose.addEventListener("click",()=>{if(G.headerRow.classList.remove("searching"),G.searchToggle.classList.remove("active"),$.search)$.search="",G.search.value="",E({reset:!0})}),G.search.addEventListener("keydown",(W)=>{if(W.key==="Escape")G.searchClose.click()});let Lq=null;G.search.addEventListener("input",()=>{clearTimeout(Lq),Lq=setTimeout(()=>{$.search=G.search.value,E({reset:!0})},200)}),G.optionsBtn.addEventListener("click",()=>{AW(),G.optionsDialog.showModal()}),G.shareBtn.addEventListener("click",()=>{G.shareDialog.showModal(),WW()}),G.homeBtn.addEventListener("click",(W)=>{W.preventDefault(),$.project="all",$.conversationId="",$.conversationTitle="",$.type="all",$.starredOnly=!1,$.search="",G.search.value="",G.headerRow.classList.remove("searching"),G.searchToggle.classList.remove("active"),MW(),wW(),KW(),E({reset:!0}),window.scrollTo({top:0,behavior:"smooth"})}),G.threadBack.addEventListener("click",()=>Sq("","")),G.threadCopy.addEventListener("click",()=>{if($.conversationTitle)vW($.conversationTitle)}),G.tvBack.addEventListener("click",_q),G.tvCopyTitle.addEventListener("click",()=>{if($.threadView.data?.threadTitle)vW($.threadView.data.threadTitle)}),G.tvAttachClear.addEventListener("click",()=>{$.threadView.attachedMedia=null,EW()}),G.tvStream.addEventListener("click",(W)=>{let q=W.target.closest("[data-open-post]");if(q)mW(q.dataset.openPost,Number(q.dataset.openIdx||0))}),G.vAuthor.style.cursor="pointer",G.viewerCaption.style.cursor="pointer";let kq=()=>{let W=$.viewer.items[$.viewer.index];if(!W)return;G.viewer.close(),YW(W.rootConversationId,{attachedMedia:W})};G.vAuthor.addEventListener("click",kq),G.viewerCaption.addEventListener("click",kq),G.tvInput.addEventListener("input",()=>{G.tvInput.style.blockSize="auto",G.tvInput.style.blockSize=`${Math.min(140,G.tvInput.scrollHeight)}px`}),G.tvInput.addEventListener("keydown",(W)=>{if(W.key==="Enter"&&!W.shiftKey)W.preventDefault(),G.tvForm.requestSubmit()}),G.tvForm.addEventListener("submit",async(W)=>{if(W.preventDefault(),$.threadView.sending)return;let q=G.tvInput.value.trim(),Z=$.threadView.conversationId;if(!q||!Z)return;let K=$.threadView.attachedMedia,Q=K?fW(K,q,null):q;if(!$.agentApiAvailable&&!O?.canSendToThread){await s(Q,"Copied message — enable Thread Bridge sidecar to send directly");return}if($.threadView.sending=!0,G.tvSend.disabled=!0,G.tvInput.value="",G.tvInput.style.blockSize="auto",$.threadView.attachedMedia=null,EW(),$.threadView.optimistic.push({id:`opt-${Date.now()}`,role:"user",text:Q,createdAt:Date.now(),media:[]}),$.threadView.data)uW($.threadView.data,{scrollBottom:!0});try{if($.agentApiAvailable)await Xq(Z,Q,{mediaId:K?.id||"",rawNote:q});else if(O?.canSendToThread)await O.sendToThread(Q);f($.threadView.data?.isLive?"Queued into running thread":"Sent to thread"),setTimeout(()=>hW({initial:!1}),1200)}catch(_){if($.threadView.optimistic.pop(),$.threadView.data)uW($.threadView.data);G.tvInput.value=q,f(_?.message||"Could not send message")}finally{$.threadView.sending=!1,G.tvSend.disabled=!1}}),document.addEventListener("keydown",(W)=>{if(W.key==="Escape"&&$.threadView.open&&!document.querySelector("dialog[open]")){if(document.activeElement!==G.tvInput)_q()}}),G.content.addEventListener("click",(W)=>{let q=W.target.closest("[data-download-item]");if(q){if(W.stopPropagation(),O&&$.isLocalMachine){W.preventDefault();let Y=xW(q.dataset.downloadItem);if(Y?.item)CW(Y.item)}return}let Z=W.target.closest("[data-star-id]");if(Z){W.stopPropagation(),NW(Z.dataset.starId);return}let K=W.target.closest("[data-comment-post]");if(K){W.stopPropagation(),mW(K.dataset.commentPost,0,{panel:"comments"});return}let Q=W.target.closest("[data-copy-title]");if(Q){W.stopPropagation(),vW(Q.dataset.copyTitle);return}let _=W.target.closest("[data-open-thread]");if(_){W.stopPropagation(),YW(_.dataset.openThread);return}let z=W.target.closest("[data-filter-project]");if(z){W.stopPropagation(),$.project=z.dataset.filterProject,$.conversationId="",$.conversationTitle="",wW(),KW(),E({reset:!0}),window.scrollTo({top:0,behavior:"smooth"});return}let F=W.target.closest("[data-open-post]");if(F){mW(F.dataset.openPost,Number(F.dataset.openIdx||0));return}if(!W.target.closest("a, button, video, audio, .zg-waveform")){let Y=W.target.closest(".zg-tweet[data-post-id]");if(Y){let J=$.posts.find((U)=>U.postId===Y.dataset.postId);if(J?.rootConversationId)YW(J.rootConversationId)}}});let Dq=()=>{if(window.scrollY>40)window.scrollTo({top:0,behavior:"smooth"});Cq(),JW(200)};G.inlineNewBtn.addEventListener("click",Dq),G.newDrops.addEventListener("click",Dq),new IntersectionObserver((W)=>{if(W.some((q)=>q.isIntersecting)&&$.nextCursor&&!$.loading)E({reset:!1})},{rootMargin:"500px 0px"}).observe(G.sentinel);function gq(){if(N){$.connected=!0,G.liveDot.className="zg-live-dot",G.liveDot.title="Connected via Antigravity Remote",setInterval(async()=>{try{let Z=(await S(`/api/feed?${TW().toString()}`)).posts||[],K=new Set($.posts.flatMap((_)=>_.items.map((z)=>z.id))),Q=!1;for(let _ of Z)for(let z of _.items)if(!K.has(z.id)&&!$.pendingItems.has(z.id))$.pendingItems.set(z.id,z),Q=!0;if(Q)BW(),JW(500)}catch{}},8000);return}let W=new EventSource($W("/api/events"));W.addEventListener("connected",()=>{$.connected=!0,n()}),W.addEventListener("media:added",(q)=>{try{let Z=JSON.parse(q.data);if(JW(1500),!$.buckets.has(Z.sourceBucket))return;if($.project!=="all"&&Z.projectName!==$.project)return;if($.starredOnly)return;if($.type!=="all"&&Z.mediaType!==$.type)return;if($.search.trim())return;$.pendingItems.set(Z.id,Z),BW()}catch{}}),W.addEventListener("comment:added",(q)=>{try{let{comment:Z,item:K}=JSON.parse(q.data);if(K)OW(K.id,K.commentCount,!0);if(G.viewer.open&&$.viewer.items[$.viewer.index]?.id===Z?.mediaId){if(!$.viewer.comments.some((Q)=>Q.id===Z.id)){if($.viewer.comments.push(Z),RW($.viewer.items[$.viewer.index]),$.viewer.panel==="comments")o()}}}catch{}}),W.addEventListener("scan:complete",()=>{if(JW(300),$.posts.length===0)E({reset:!0})}),W.addEventListener("tunnel:status",()=>{if(JW(200),G.shareDialog.open)WW()}),W.onerror=()=>{$.connected=!1,G.liveDot.className="zg-live-dot offline",G.liveDot.title="Reconnecting…"}}let Iq=typeof CSS!=="undefined"&&CSS.supports("position-area: block-end")&&typeof ToggleEvent!=="undefined"&&"source"in ToggleEvent.prototype,nW="focusGroup"in HTMLElement.prototype;function Hq({anchorEl:W,popoverEl:q,inViewer:Z=!1}){let K=q.querySelector(".zg-ctx-list");q.tabIndex=-1;let Q=null,_=new Map,z=null,F=!1,Y=!1,J=null;if(!nW)K.setAttribute("role","menu");function U(){if(e)try{return q.matches(":popover-open")}catch{return!1}return q.classList.contains("zg-ctx-open")}function V(){if(!U())return;if(e)try{q.hidePopover()}catch{}else if(q.classList.remove("zg-ctx-open"),J)document.removeEventListener("pointerdown",J,!0),J=null}document.addEventListener("pointerdown",(R)=>{if(U()&&!q.contains(R.target)&&R.button===0)Y=!0,setTimeout(()=>{Y=!1},400)},!0),document.addEventListener("click",(R)=>{if(Y&&!q.contains(R.target))Y=!1,R.preventDefault(),R.stopPropagation()},!0);function D(R,y){q.dataset.manualPos="1",q.style.left=`${R}px`,q.style.top=`${y}px`,requestAnimationFrame(()=>{let x=q.getBoundingClientRect(),u=8,a=window.innerWidth,g=window.innerHeight,l=R,b=y;if(l+x.width>a-8)l=Math.max(8,R-x.width);if(b+x.height>g-8)b=Math.max(8,y-x.height);q.style.left=`${Math.max(8,Math.min(a-x.width-8,l))}px`,q.style.top=`${Math.max(8,Math.min(g-x.height-8,b))}px`})}function L(R){let y=R.mediaType==="image",x=R.mediaType==="video"?"video":R.mediaType==="audio"?"audio":"image",u=$.isLocalMachine||typeof window.showSaveFilePicker==="function",a=$.threadView.open&&$.threadView.conversationId===R.rootConversationId,g=[];if(y)g.push({id:"copy-image",icon:j.copy,label:"Copy image",hint:Z?"⌘C":"",run:()=>SW(R)});if(g.push({id:"save-quick",icon:j.download,label:$.isLocalMachine?"Save to Downloads":`Save ${x}`,run:()=>CW(R)}),u)g.push({id:"save-as",icon:j.saveAs,label:`Save ${x} as…`,hint:Z?"⌘S":"",run:()=>qq(R)});if(g.push({separator:!0}),g.push({id:"copy-path",icon:j.link,label:"Copy file path",run:()=>s(R.absPath,"Copied path")}),g.push({id:"copy-ref",icon:j.shareLink,label:"Copy Antigravity ref",run:()=>s(`[${R.filename}](file://${R.absPath})`,"Copied reference")}),$.isLocalMachine)g.push({id:"reveal",icon:j.folder,label:"Reveal in Finder",run:()=>Wq(R)});if(O?.canOpenFileInAuxPane)g.push({id:"aux-pane",icon:j.expand,label:"Open in side pane",run:()=>O.openFileInAuxPane(R.absPath)});if(g.push({separator:!0}),g.push({id:"star",icon:R.starred?j.starFilled:j.star,label:R.starred?"Remove star":"Star",run:()=>NW(R.id)}),!a&&R.rootConversationId)g.push({id:"open-thread",icon:j.comment,label:"Open thread",run:()=>{if(Z&&G.viewer.open)G.viewer.close();YW(R.rootConversationId,{attachedMedia:R})}});return g}function C(R,y,x,u){if(!R)return;V(),Q=R,z=document.activeElement,_=new Map;let a=L(R);K.innerHTML="";for(let b of a){if(b.separator){K.appendChild(document.createElement("hr"));continue}let LW=document.createElement("button");if(LW.type="button",LW.dataset.ctxAction=b.id,!nW)LW.setAttribute("role","menuitem");LW.innerHTML=`<span class="zg-ctx-ico" aria-hidden="true">${b.icon}</span><span class="zg-ctx-label">${k(b.label)}</span>${b.hint?`<span class="hint" aria-hidden="true">${k(b.hint)}</span>`:""}`,_.set(b.id,b.run),K.appendChild(LW)}let g=y,l=x;if(F=g===0&&l===0,F&&u){let b=u.getBoundingClientRect();g=Math.round(b.left+b.width/2),l=Math.round(b.top+b.height/2)}if(e&&Iq)delete q.dataset.manualPos,q.style.removeProperty("left"),q.style.removeProperty("top"),W.style.left=`${g}px`,W.style.top=`${l}px`,q.showPopover({source:W});else if(e)q.showPopover(),D(g,l);else q.classList.add("zg-ctx-open"),D(g,l),J=(b)=>{if(!q.contains(b.target))V()},document.addEventListener("pointerdown",J,!0)}return K.addEventListener("click",(R)=>{let y=R.target.closest("button[data-ctx-action]");if(!y)return;let x=_.get(y.dataset.ctxAction);if(V(),typeof x==="function")x()}),K.addEventListener("pointermove",(R)=>{let y=R.target.closest("button[data-ctx-action]");if(y&&document.activeElement!==y)y.focus({preventScroll:!0})}),q.addEventListener("keydown",(R)=>{if(R.key==="Tab"){V();return}if(R.key==="Escape"){R.preventDefault(),R.stopPropagation(),V(),z?.focus?.({preventScroll:!0});return}if(["ArrowDown","ArrowUp","Home","End"].includes(R.key)){let y=[...K.querySelectorAll("button:not(:disabled)")];if(!y.length)return;let x=y.indexOf(document.activeElement);if(nW&&x>=0&&(R.key==="ArrowDown"||R.key==="ArrowUp"))return;let u=0;if(R.key==="Home")u=0;else if(R.key==="End")u=y.length-1;else if(x<0)u=R.key==="ArrowUp"?y.length-1:0;else u=(x+(R.key==="ArrowUp"?-1:1)+y.length)%y.length;R.preventDefault(),R.stopImmediatePropagation(),y[u].focus({preventScroll:!0})}},!0),q.addEventListener("toggle",(R)=>{if(R.newState==="open")if(F)K.querySelector("button:not(:disabled)")?.focus({preventScroll:!0});else q.focus({preventScroll:!0});else Q=null}),{openAt:C,hide:V,isOpen:U}}let lW=Hq({anchorEl:G.ctxAnchorMain,popoverEl:G.ctxMenuMain,inViewer:!1}),Mq=Hq({anchorEl:G.ctxAnchorViewer,popoverEl:G.ctxMenuViewer,inViewer:!0});function bq(W){let q=W.closest?.("[data-item-id]");if(q?.dataset.itemId)return{item:xW(q.dataset.itemId)?.item||null,targetEl:q};let Z=W.closest?.(".zg-tile[data-item-ids]");if(Z?.dataset.itemIds){let K=Z.dataset.itemIds.split(",")[0];return{item:xW(K)?.item||null,targetEl:Z}}return{item:null,targetEl:null}}let FW=!1,UW=null;function iW(W,q,Z,K,Q){if(FW)UW={menu:W,item:q,clientX:Z,clientY:K,targetEl:Q};else W.openAt(q,Z,K,Q)}document.addEventListener("pointerdown",(W)=>{if(W.button===2||W.button===0&&W.ctrlKey)FW=!0,UW=null},!0);let Tq=(W)=>{if(!FW)return;FW=!1;let q=UW;if(UW=null,q){let Z=W&&Number.isFinite(W.clientX)&&(W.clientX||W.clientY)?W.clientX:q.clientX,K=W&&Number.isFinite(W.clientY)&&(W.clientX||W.clientY)?W.clientY:q.clientY;setTimeout(()=>{q.menu.openAt(q.item,Z,K,q.targetEl)},0)}};document.addEventListener("pointerup",Tq,!0),document.addEventListener("pointercancel",()=>{FW=!1,UW=null},!0);function Aq(W){if(W.shiftKey)return;let{item:q,targetEl:Z}=bq(W.target);if(!q)return;W.preventDefault(),iW(lW,q,W.clientX,W.clientY,Z)}if(G.content.addEventListener("contextmenu",Aq),G.tvStream.addEventListener("contextmenu",Aq),G.viewer.addEventListener("contextmenu",(W)=>{if(W.shiftKey)return;let q=W.target.closest?.(".zg-film-thumb[data-film-idx]");if(q){let Z=Number(q.dataset.filmIdx),K=$.viewer.items[Z];if(K)W.preventDefault(),iW(Mq,K,W.clientX,W.clientY,q);return}if(W.target.closest?.("#zg-viewer-canvas")){let Z=$.viewer.items[$.viewer.index];if(Z)W.preventDefault(),iW(Mq,Z,W.clientX,W.clientY,W.target)}}),window.addEventListener("scroll",()=>{if(lW.isOpen())lW.hide()},{passive:!0}),M.initialFilter){if(M.initialFilter.project)$.project=M.initialFilter.project;if(M.initialFilter.type&&M.initialFilter.type!=="all")$.type=M.initialFilter.type}return MW(),KW(),S("/api/health").then((W)=>{if($.agentApiAvailable=Boolean(W?.agentApi?.available),typeof W?.isLocalMachine==="boolean")$.isLocalMachine=W.isLocalMachine}).catch(()=>{}),n(),E({reset:!0}),gq(),{applyFilter({project:W,type:q}={}){if(W)$.project=W;if(q)$.starredOnly=!1,$.type=q;MW(),KW(),E({reset:!0})},setHostTheme(W){I.setHostTheme(W)}}}if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("/sw.js").catch(()=>{});Nq(document.getElementById("root"),{apiBase:""});
+</script>
+</body>
+</html>

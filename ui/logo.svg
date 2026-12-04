@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <!-- Path-following Gemini / Google smooth color blend along the Z -->
+    <linearGradient id="zg-z-top" x1="26" y1="28" x2="102" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4285F4"/>
+      <stop offset="52%" stop-color="#2BB589"/>
+      <stop offset="100%" stop-color="#34A853"/>
+    </linearGradient>
+    <linearGradient id="zg-z-diag" x1="102" y1="28" x2="26" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34A853"/>
+      <stop offset="48%" stop-color="#FBBC04"/>
+      <stop offset="100%" stop-color="#EA4335"/>
+    </linearGradient>
+    <linearGradient id="zg-z-bot" x1="26" y1="100" x2="102" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EA4335"/>
+      <stop offset="52%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#4285F4"/>
+    </linearGradient>
+  </defs>
+  <line x1="26" y1="28" x2="102" y2="28" stroke="url(#zg-z-top)" stroke-width="19" stroke-linecap="round"/>
+  <line x1="26" y1="100" x2="102" y2="100" stroke="url(#zg-z-bot)" stroke-width="19" stroke-linecap="round"/>
+  <line x1="102" y1="28" x2="26" y2="100" stroke="url(#zg-z-diag)" stroke-width="19" stroke-linecap="round"/>
+</svg>

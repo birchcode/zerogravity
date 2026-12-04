@@ -1,0 +1,23 @@
+{
+  "name": "zerogravity",
+  "version": "0.1.0",
+  "description": "ZeroGravity — Live social media feed companion server & Antigravity sidebar app for Antigravity's generated images, videos, and audio.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/cli.mjs",
+    "dev": "node src/cli.mjs --open",
+    "tunnel": "node src/cli.mjs --tunnel",
+    "build": "node scripts/build-ui.mjs",
+    "install-plugin": "node scripts/install-plugin.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.1",
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "qrcode": "^1.5.4",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.4"
+  }
+}

@@ -1,0 +1,2572 @@
+:root {
+  color-scheme: light dark;
+
+  /* Light palette (crisp Google / X light) */
+  --zg-bg-light: #ffffff;
+  --zg-surface-light: #f7f9f9;
+  --zg-surface-2-light: #eff3f4;
+  --zg-media-bg-light: #f1f3f4;
+  --zg-border-light: rgba(15, 20, 25, 0.09);
+  --zg-text-light: #0f1419;
+  --zg-text-2-light: #536471;
+  --zg-text-3-light: #71767b;
+  --zg-accent-light: #1a73e8;
+  --zg-accent-soft-light: rgba(26, 115, 232, 0.1);
+  --zg-shadow-light: 0 12px 36px rgba(15, 20, 25, 0.14);
+
+  /* Dark palette (deep X / Material 3 dark) */
+  --zg-bg-dark: #000000;
+  --zg-surface-dark: #16181c;
+  --zg-surface-2-dark: #202327;
+  --zg-media-bg-dark: #111317;
+  --zg-border-dark: rgba(239, 243, 244, 0.13);
+  --zg-text-dark: #e7e9ea;
+  --zg-text-2-dark: #8b9198;
+  --zg-text-3-dark: #636970;
+  --zg-accent-dark: #8ab4f8;
+  --zg-accent-soft-dark: rgba(138, 180, 248, 0.15);
+  --zg-shadow-dark: 0 16px 48px rgba(0, 0, 0, 0.65);
+
+  --zg-live: #34a853;
+  --zg-star: #fbbc04;
+  --zg-danger: #ea4335;
+
+  /* Default (fallback before light-dark) */
+  --zg-bg: var(--zg-bg-light);
+  --zg-surface: var(--zg-surface-light);
+  --zg-surface-2: var(--zg-surface-2-light);
+  --zg-media-bg: var(--zg-media-bg-light);
+  --zg-border: var(--zg-border-light);
+  --zg-text: var(--zg-text-light);
+  --zg-text-2: var(--zg-text-2-light);
+  --zg-text-3: var(--zg-text-3-light);
+  --zg-accent: var(--zg-accent-light);
+  --zg-accent-soft: var(--zg-accent-soft-light);
+  --zg-shadow: var(--zg-shadow-light);
+
+  --zg-font: var(--font-sans, "Google Sans Text", "Google Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif);
+  --zg-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  accent-color: var(--zg-accent);
+  scrollbar-color: var(--zg-border) transparent;
+}
+
+/* Reflect <meta name="color-scheme"> override back into CSS color-scheme */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zg-bg: var(--zg-bg-dark);
+    --zg-surface: var(--zg-surface-dark);
+    --zg-surface-2: var(--zg-surface-2-dark);
+    --zg-media-bg: var(--zg-media-bg-dark);
+    --zg-border: var(--zg-border-dark);
+    --zg-text: var(--zg-text-dark);
+    --zg-text-2: var(--zg-text-2-dark);
+    --zg-text-3: var(--zg-text-3-dark);
+    --zg-accent: var(--zg-accent-dark);
+    --zg-accent-soft: var(--zg-accent-soft-dark);
+    --zg-shadow: var(--zg-shadow-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --zg-bg: light-dark(var(--zg-bg-light), var(--zg-bg-dark));
+    --zg-surface: light-dark(var(--zg-surface-light), var(--zg-surface-dark));
+    --zg-surface-2: light-dark(var(--zg-surface-2-light), var(--zg-surface-2-dark));
+    --zg-media-bg: light-dark(var(--zg-media-bg-light), var(--zg-media-bg-dark));
+    --zg-border: light-dark(var(--zg-border-light), var(--zg-border-dark));
+    --zg-text: light-dark(var(--zg-text-light), var(--zg-text-dark));
+    --zg-text-2: light-dark(var(--zg-text-2-light), var(--zg-text-2-dark));
+    --zg-text-3: light-dark(var(--zg-text-3-light), var(--zg-text-3-dark));
+    --zg-accent: light-dark(var(--zg-accent-light), var(--zg-accent-dark));
+    --zg-accent-soft: light-dark(var(--zg-accent-soft-light), var(--zg-accent-soft-dark));
+    --zg-shadow: light-dark(var(--zg-shadow-light), var(--zg-shadow-dark));
+  }
+}
+
+/* When embedded in Antigravity in System mode, blend smoothly with host variables */
+:root[data-host-theme="auto"] {
+  --zg-bg: var(--color-background-primary, light-dark(var(--zg-bg-light), var(--zg-bg-dark)));
+  --zg-surface: var(--color-background-secondary, light-dark(var(--zg-surface-light), var(--zg-surface-dark)));
+  --zg-surface-2: var(--color-background-tertiary, light-dark(var(--zg-surface-2-light), var(--zg-surface-2-dark)));
+  --zg-border: var(--color-border-primary, light-dark(var(--zg-border-light), var(--zg-border-dark)));
+  --zg-text: var(--color-text-primary, light-dark(var(--zg-text-light), var(--zg-text-dark)));
+  --zg-text-2: var(--color-text-secondary, light-dark(var(--zg-text-2-light), var(--zg-text-2-dark)));
+}
+
+/* Fallback explicit pin for browsers without :has() or light-dark() */
+:root[data-scheme="light"] {
+  color-scheme: light;
+  --zg-bg: var(--zg-bg-light);
+  --zg-surface: var(--zg-surface-light);
+  --zg-surface-2: var(--zg-surface-2-light);
+  --zg-media-bg: var(--zg-media-bg-light);
+  --zg-border: var(--zg-border-light);
+  --zg-text: var(--zg-text-light);
+  --zg-text-2: var(--zg-text-2-light);
+  --zg-text-3: var(--zg-text-3-light);
+  --zg-accent: var(--zg-accent-light);
+  --zg-accent-soft: var(--zg-accent-soft-light);
+  --zg-shadow: var(--zg-shadow-light);
+}
+
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --zg-bg: var(--zg-bg-dark);
+  --zg-surface: var(--zg-surface-dark);
+  --zg-surface-2: var(--zg-surface-2-dark);
+  --zg-media-bg: var(--zg-media-bg-dark);
+  --zg-border: var(--zg-border-dark);
+  --zg-text: var(--zg-text-dark);
+  --zg-text-2: var(--zg-text-2-dark);
+  --zg-text-3: var(--zg-text-3-dark);
+  --zg-accent: var(--zg-accent-dark);
+  --zg-accent-soft: var(--zg-accent-soft-dark);
+  --zg-shadow: var(--zg-shadow-dark);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-block-size: 100dvb;
+  background: var(--zg-bg);
+  color: var(--zg-text);
+  font-family: var(--zg-font);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  scrollbar-gutter: stable;
+}
+
+img, video, svg {
+  display: block;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* X / Twitter Centered Timeline Column */
+.zg-shell {
+  container: shell / inline-size;
+  min-block-size: 100dvb;
+  display: flex;
+  justify-content: center;
+}
+
+.zg-column {
+  inline-size: min(100%, 620px);
+  min-block-size: 100dvb;
+  display: flex;
+  flex-direction: column;
+  border-inline: 1px solid var(--zg-border);
+}
+
+@container shell (inline-size <= 624px) {
+  .zg-column {
+    border-inline: 0;
+  }
+}
+
+/* Frosted Sticky Timeline Header */
+.zg-topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--zg-bg) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-block-end: 1px solid var(--zg-border);
+}
+
+.zg-header-row {
+  block-size: 54px;
+  padding-inline: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.zg-brand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--zg-text);
+  flex-shrink: 0;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  transition: background 120ms ease;
+}
+
+.zg-brand:hover {
+  background: var(--zg-surface-2);
+}
+
+.zg-brand .zg-live-dot {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-end: 4px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--zg-live);
+  border: 1.5px solid var(--zg-bg);
+}
+
+.zg-brand .zg-live-dot.offline {
+  background: var(--zg-text-3);
+  opacity: 0.65;
+}
+
+.zg-brand .zg-live-dot.scanning {
+  background: var(--zg-accent);
+  animation: zg-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes zg-blink {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zg-live-dot.scanning { animation: none; }
+}
+
+/* Expandable Search */
+.zg-search-bar {
+  display: none;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  margin-inline-start: 0.35rem;
+}
+
+.zg-header-row.searching .zg-search-bar {
+  display: flex;
+}
+
+.zg-header-row.searching .zg-proj-trigger {
+  display: none;
+}
+
+.zg-search-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 0.88rem;
+  color: var(--zg-text);
+}
+
+.zg-search-input::placeholder {
+  color: var(--zg-text-2);
+}
+
+.zg-header-right {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Polished Project Switcher Pill */
+.zg-proj-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.44rem;
+  padding: 0.32rem 0.68rem 0.32rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  color: var(--zg-text);
+  font-size: 0.8rem;
+  font-weight: 500;
+  max-inline-size: 160px;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.zg-proj-trigger:hover {
+  background: var(--zg-surface-2);
+}
+
+.zg-proj-trigger.filtered {
+  border-color: color-mix(in srgb, var(--zg-accent) 45%, var(--zg-border));
+  background: var(--zg-accent-soft);
+}
+
+.zg-proj-trigger-dot {
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: clip;
+  display: grid;
+  place-items: center;
+}
+
+.zg-proj-trigger-dot img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.zg-proj-trigger-dot.all {
+  inline-size: 10px;
+  block-size: 10px;
+  background: conic-gradient(from -30deg, #4285f4, #2bb589, #34a853, #fbbc04, #ea4335, #b05ce6, #4285f4);
+}
+
+.zg-proj-trigger-label {
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-circle-btn {
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--zg-text-2);
+  display: grid;
+  place-items: center;
+  position: relative;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.zg-circle-btn:hover {
+  background: var(--zg-surface-2);
+  color: var(--zg-text);
+}
+
+.zg-circle-btn.active {
+  background: var(--zg-accent-soft);
+  color: var(--zg-accent);
+}
+
+.zg-circle-btn .zg-btn-dot {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--zg-live);
+  border: 1.5px solid var(--zg-bg);
+}
+
+/* Equal-Width X-Style Tabs */
+.zg-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.zg-tab {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 0.68rem 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--zg-text-2);
+  text-align: center;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.zg-tab:hover {
+  background: color-mix(in srgb, var(--zg-text) 5%, transparent);
+  color: var(--zg-text);
+}
+
+.zg-tab.active {
+  color: var(--zg-text);
+  font-weight: 600;
+}
+
+.zg-tab.active::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: min(56px, 68%);
+  block-size: 3px;
+  border-radius: 99px;
+  background: var(--zg-accent);
+}
+
+/* X-Style Inline "Show N new posts" Banner (smooth grid-row expand, zero harsh jump) */
+.zg-inline-new-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+}
+
+.zg-inline-new-wrap.visible {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.zg-inline-new-inner {
+  overflow: clip;
+}
+
+.zg-inline-new-btn {
+  inline-size: 100%;
+  border: 0;
+  border-block-end: 1px solid var(--zg-border);
+  background: color-mix(in srgb, var(--zg-accent) 7%, var(--zg-bg));
+  color: var(--zg-accent);
+  padding: 0.72rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background 120ms ease;
+}
+
+.zg-inline-new-btn:hover {
+  background: color-mix(in srgb, var(--zg-accent) 13%, var(--zg-bg));
+}
+
+.zg-mini-avatars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.zg-mini-avatar {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--zg-bg);
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-inline-start: -5px;
+}
+
+.zg-mini-avatar:first-child {
+  margin-inline-start: 0;
+}
+
+/* Floating New Posts Pill (appears only when scrolled down) */
+.zg-new-drops {
+  position: fixed;
+  inset-block-start: 6.8rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%) translateY(-14px);
+  z-index: 30;
+  padding: 0.45rem 0.95rem 0.45rem 0.7rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--zg-accent);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  box-shadow: 0 8px 24px rgba(26, 115, 232, 0.36);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.zg-new-drops.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.zg-new-drops .zg-mini-avatar {
+  border-color: var(--zg-accent);
+}
+
+/* Timeline Feed */
+.zg-main {
+  flex: 1 1 auto;
+}
+
+.zg-feed {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Smooth gentle enter animation ONLY for newly inserted posts */
+@keyframes zg-post-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zg-tweet.zg-entering {
+  animation: zg-post-enter 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zg-tweet.zg-entering { animation: none; }
+  .zg-inline-new-wrap { transition: none; }
+}
+
+/* X / Twitter Post Row */
+.zg-tweet {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0.72rem;
+  padding: 0.85rem 1rem 0.65rem;
+  border-block-end: 1px solid var(--zg-border);
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.zg-tweet:hover {
+  background: color-mix(in srgb, var(--zg-text) 2.2%, transparent);
+}
+
+@container shell (inline-size < 420px) {
+  .zg-header-row {
+    padding-inline: 0.75rem;
+  }
+  .zg-tweet {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 0.78rem 0.75rem 0.6rem;
+  }
+  .zg-proj-trigger {
+    max-inline-size: 112px;
+  }
+}
+
+.zg-avatar {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: #fff;
+  position: relative;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+}
+
+.zg-avatar.has-icon {
+  background: var(--zg-surface) !important;
+  border: 1px solid var(--zg-border);
+}
+
+.zg-avatar-img {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.zg-proj-avatar.has-icon {
+  background: var(--zg-surface) !important;
+  border: 1px solid var(--zg-border);
+}
+
+.zg-mini-avatar.has-icon {
+  background: var(--zg-surface) !important;
+  overflow: clip;
+}
+
+.zg-thread-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.62rem 1rem;
+  border-block-end: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  font-size: 0.84rem;
+}
+
+.zg-thread-banner[hidden] {
+  display: none;
+}
+
+.zg-thread-banner-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-tweet-text-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: start;
+  font-size: 0.93rem;
+  line-height: 1.4;
+  color: var(--zg-text);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: clip;
+}
+
+.zg-tweet-text-btn:hover {
+  color: var(--zg-accent);
+}
+
+@container shell (inline-size < 420px) {
+  .zg-avatar {
+    inline-size: 36px;
+    block-size: 36px;
+    font-size: 0.76rem;
+  }
+}
+
+.zg-avatar-live {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--zg-live);
+  border: 2px solid var(--zg-bg);
+}
+
+.zg-tweet-body {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.zg-author-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.32rem;
+  min-inline-size: 0;
+  line-height: 1.25;
+}
+
+.zg-author-name {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-weight: 700;
+  font-size: 0.93rem;
+  color: var(--zg-text);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.zg-author-name:hover {
+  text-decoration: underline;
+}
+
+.zg-handle {
+  font-size: 0.86rem;
+  color: var(--zg-text-2);
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+  min-inline-size: 0;
+}
+
+.zg-dot-sep {
+  color: var(--zg-text-2);
+  font-size: 0.84rem;
+  flex-shrink: 0;
+}
+
+.zg-time {
+  font-size: 0.85rem;
+  color: var(--zg-text-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.zg-tweet-text {
+  font-size: 0.93rem;
+  line-height: 1.4;
+  color: var(--zg-text);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: clip;
+}
+
+/* X / Twitter Media Collages */
+.zg-media-box {
+  margin-block-start: 0.25rem;
+  border-radius: 16px;
+  overflow: clip;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-media-bg);
+}
+
+.zg-collage {
+  display: grid;
+  gap: 2px;
+  background: var(--zg-bg);
+}
+
+.zg-collage.count-1 {
+  grid-template-columns: 1fr;
+}
+
+.zg-collage.count-1 .zg-photo {
+  max-block-size: 510px;
+}
+
+.zg-collage.count-1 .zg-photo img {
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 510px;
+  object-fit: cover;
+}
+
+.zg-collage.count-2 {
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 16 / 9;
+}
+
+.zg-collage.count-3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 16 / 10;
+}
+
+.zg-collage.count-3 .zg-photo:first-child {
+  grid-row: span 2;
+}
+
+.zg-collage.count-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 16 / 10;
+}
+
+.zg-photo {
+  position: relative;
+  overflow: clip;
+  background: var(--zg-media-bg);
+  cursor: zoom-in;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.zg-collage:not(.count-1) .zg-photo img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.zg-photo img {
+  transition: transform 200ms ease;
+}
+
+.zg-photo:hover img {
+  transform: scale(1.015);
+}
+
+.zg-more-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+
+.zg-video-wrap {
+  position: relative;
+  background: #000;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.zg-video-wrap video {
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 510px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.zg-video-overlay-bar {
+  position: absolute;
+  inset-block-end: 0.55rem;
+  inset-inline: 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.zg-video-pill {
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-video-mute-btn {
+  pointer-events: auto;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.zg-video-mute-btn:hover {
+  background: rgba(25, 28, 34, 0.88);
+  transform: scale(1.06);
+}
+
+.zg-video-mute-btn.unmuted {
+  background: color-mix(in srgb, var(--zg-accent) 85%, #000);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.zg-audio-card {
+  padding: 0.9rem 1rem;
+  background: var(--zg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.zg-audio-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-inline-size: 0;
+}
+
+.zg-audio-play {
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--zg-accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.zg-audio-info {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.zg-audio-name {
+  font-weight: 600;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-audio-sub {
+  font-size: 0.78rem;
+  color: var(--zg-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-waveform {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  block-size: 40px;
+  cursor: pointer;
+}
+
+.zg-wave-bar {
+  flex: 1 1 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--zg-text) 20%, transparent);
+  min-block-size: 4px;
+  transition: background 90ms ease;
+}
+
+.zg-wave-bar.played {
+  background: var(--zg-accent);
+}
+
+.zg-audio-native {
+  inline-size: 100%;
+  block-size: 32px;
+}
+
+/* Quiet Action Row */
+.zg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-inline-size: 320px;
+  margin-block-start: 0.15rem;
+  margin-inline-start: -0.45rem;
+}
+
+.zg-act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: transparent;
+  color: var(--zg-text-2);
+  padding: 0.35rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  text-decoration: none;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.zg-act-btn:hover {
+  color: var(--zg-accent);
+  background: var(--zg-accent-soft);
+}
+
+.zg-act-btn.starred,
+.zg-act-btn.starred:hover {
+  color: var(--zg-star);
+  background: rgba(251, 188, 4, 0.12);
+}
+
+/* Media Grid View */
+.zg-media-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+}
+
+.zg-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: clip;
+  background: var(--zg-media-bg);
+  cursor: pointer;
+}
+
+.zg-tile img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.zg-tile-pill {
+  position: absolute;
+  inset-block-end: 0.4rem;
+  inset-inline-start: 0.4rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.zg-tile-star {
+  position: absolute;
+  inset-block-start: 0.35rem;
+  inset-inline-end: 0.35rem;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.zg-tile:hover .zg-tile-star,
+.zg-tile-star.starred {
+  opacity: 1;
+}
+
+.zg-tile-star.starred {
+  color: var(--zg-star);
+}
+
+.zg-tile-audio {
+  inline-size: 100%;
+  block-size: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--zg-surface);
+  padding: 0.6rem;
+  text-align: center;
+}
+
+.zg-empty {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  color: var(--zg-text-2);
+}
+
+.zg-empty h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--zg-text);
+}
+
+.zg-sentinel {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--zg-text-2);
+  font-size: 0.8rem;
+}
+
+/* Native Modal Dialogs (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  border: 1px solid var(--zg-border);
+  border-radius: 20px;
+  background: var(--zg-bg);
+  color: var(--zg-text);
+  padding: 0;
+  box-shadow: var(--zg-shadow);
+  overflow: clip;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* =========================================================
+   FULL-VIEWPORT X-STYLE MEDIA & VIDEO VIEWER (NO AUTO-ROTATE)
+   ========================================================= */
+dialog.zg-viewer:modal {
+  inline-size: 100dvw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000000;
+  color: #f3f5f8;
+  box-shadow: none;
+}
+
+dialog.zg-viewer::backdrop {
+  background: #000000;
+}
+
+dialog.zg-viewer[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0px;
+  transition: grid-template-columns 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+dialog.zg-viewer[open][data-panel="info"],
+dialog.zg-viewer[open][data-panel="comments"] {
+  grid-template-columns: minmax(0, 1fr) 350px;
+}
+
+.zg-viewer-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  block-size: 100dvh;
+  background: #000;
+  user-select: none;
+}
+
+.zg-viewer-top {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: max(0.85rem, env(safe-area-inset-top)) 0.95rem 1.4rem;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.zg-viewer-top > * {
+  pointer-events: auto;
+}
+
+.zg-viewer-left,
+.zg-viewer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.zg-glass-btn {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(24, 27, 32, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.zg-glass-btn:hover {
+  background: rgba(50, 55, 65, 0.86);
+}
+
+.zg-glass-btn.active {
+  background: rgba(138, 180, 248, 0.28);
+  border-color: rgba(138, 180, 248, 0.6);
+  color: #8ab4f8;
+}
+
+.zg-glass-btn.starred {
+  color: var(--zg-star);
+}
+
+.zg-viewer-counter {
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(24, 27, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-viewer-canvas {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: clip;
+  overscroll-behavior: contain;
+  position: relative;
+}
+
+.zg-viewer-canvas.zoomed {
+  display: block;
+  overflow: auto;
+  padding: 4rem 1rem 8rem;
+  cursor: zoom-out;
+}
+
+.zg-viewer-slide {
+  inline-size: 100%;
+  block-size: 100%;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+}
+
+.zg-viewer-slide.exiting {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.zg-viewer-canvas.zoomed .zg-viewer-slide {
+  display: block;
+  block-size: auto;
+}
+
+.zg-viewer-canvas img {
+  max-inline-size: 100%;
+  max-block-size: 100dvh;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.zg-viewer-canvas.zoomed img {
+  max-inline-size: none;
+  max-block-size: none;
+  margin-inline: auto;
+  cursor: zoom-out;
+}
+
+.zg-viewer-canvas video {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  max-block-size: 100dvh;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.zg-play-hud {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  inline-size: 62px;
+  block-size: 62px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.zg-play-hud.visible {
+  opacity: 1;
+}
+
+.zg-viewer-arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(24, 27, 32, 0.66);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition: background 120ms ease;
+}
+
+.zg-viewer-arrow:hover {
+  background: rgba(50, 55, 65, 0.88);
+}
+
+.zg-viewer-arrow.prev { inset-inline-start: 0.9rem; }
+.zg-viewer-arrow.next { inset-inline-end: 0.9rem; }
+
+/* X-Style Bottom Theater Overlay (Author + Caption + Action Pills + Video Scrubber) */
+.zg-viewer-bottom {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+  padding: 2.2rem 1rem max(0.85rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.68) 65%, transparent 100%);
+  pointer-events: none;
+}
+
+.zg-viewer-bottom > * {
+  pointer-events: auto;
+  max-inline-size: 680px;
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+.zg-v-author {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.zg-v-author-text {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.zg-v-author-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.zg-v-author-handle {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-viewer-caption {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-v-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zg-v-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.zg-v-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.44rem 0.88rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(28, 31, 38, 0.78);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.zg-v-pill:hover {
+  background: rgba(52, 57, 68, 0.9);
+}
+
+.zg-v-pill.active {
+  background: rgba(138, 180, 248, 0.24);
+  border-color: rgba(138, 180, 248, 0.55);
+  color: #8ab4f8;
+}
+
+.zg-v-pill.starred {
+  color: var(--zg-star);
+}
+
+/* X-Style Custom Video Transport & Scrub Bar */
+.zg-v-transport {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-block-start: 0.15rem;
+}
+
+.zg-v-transport[hidden] {
+  display: none;
+}
+
+.zg-scrub-track {
+  position: relative;
+  block-size: 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.zg-scrub-rail {
+  inline-size: 100%;
+  block-size: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: clip;
+  position: relative;
+}
+
+.zg-scrub-track:hover .zg-scrub-rail {
+  block-size: 4px;
+}
+
+.zg-scrub-fill {
+  block-size: 100%;
+  inline-size: 0%;
+  background: #ffffff;
+  border-radius: 99px;
+}
+
+.zg-transport-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.zg-transport-left,
+.zg-transport-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.zg-t-btn {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 0.28rem 0.4rem;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-t-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.zg-t-time {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.84);
+  font-variant-numeric: tabular-nums;
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0.3rem;
+}
+
+.zg-filmstrip {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.1rem 0;
+}
+
+.zg-filmstrip::-webkit-scrollbar {
+  display: none;
+}
+
+.zg-film-thumb {
+  inline-size: 40px;
+  block-size: 40px;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  overflow: clip;
+  border: 2px solid transparent;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 0.58;
+  transition: opacity 120ms ease, border-color 120ms ease;
+}
+
+.zg-film-thumb:hover {
+  opacity: 0.9;
+}
+
+.zg-film-thumb.active {
+  opacity: 1;
+  border-color: #8ab4f8;
+}
+
+.zg-film-thumb img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Collapsible Drawer (Info OR Comments) */
+.zg-viewer-drawer {
+  background: var(--zg-bg);
+  color: var(--zg-text);
+  border-inline-start: 1px solid var(--zg-border);
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+dialog.zg-viewer[data-panel="info"] .zg-viewer-drawer,
+dialog.zg-viewer[data-panel="comments"] .zg-viewer-drawer {
+  opacity: 1;
+}
+
+/* Comments List & Composer */
+.zg-comments-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.zg-comment-card {
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  border-radius: 13px;
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.zg-comment-card.resolved {
+  opacity: 0.62;
+}
+
+.zg-comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  color: var(--zg-text-2);
+}
+
+.zg-comment-ts {
+  border: 0;
+  background: var(--zg-accent-soft);
+  color: var(--zg-accent);
+  padding: 0.1rem 0.42rem;
+  border-radius: 6px;
+  font-family: var(--zg-mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+}
+
+.zg-comment-status {
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--zg-live);
+}
+
+.zg-comment-body {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.zg-comment-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-block-start: 0.15rem;
+}
+
+.zg-comment-foot button {
+  border: 0;
+  background: transparent;
+  color: var(--zg-text-2);
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+}
+
+.zg-comment-foot button:hover {
+  background: var(--zg-surface-2);
+  color: var(--zg-text);
+}
+
+.zg-comment-composer {
+  border-block-start: 1px solid var(--zg-border);
+  padding: 0.75rem 0.9rem max(0.8rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: var(--zg-bg);
+}
+
+.zg-comment-textarea {
+  inline-size: 100%;
+  min-block-size: 62px;
+  max-block-size: 140px;
+  resize: vertical;
+  padding: 0.55rem 0.72rem;
+  border-radius: 12px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  color: var(--zg-text);
+  font: inherit;
+  font-size: 0.86rem;
+  outline: none;
+}
+
+.zg-comment-textarea:focus {
+  border-color: var(--zg-accent);
+}
+
+.zg-composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .zg-viewer-arrow {
+    inline-size: 38px;
+    block-size: 38px;
+  }
+  .zg-viewer-arrow.prev { inset-inline-start: 0.5rem; }
+  .zg-viewer-arrow.next { inset-inline-end: 0.5rem; }
+
+  dialog.zg-viewer[open][data-panel="info"],
+  dialog.zg-viewer[open][data-panel="comments"] {
+    grid-template-columns: 1fr;
+  }
+  dialog.zg-viewer[data-panel="info"] .zg-viewer-drawer,
+  dialog.zg-viewer[data-panel="comments"] .zg-viewer-drawer {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    max-block-size: 68dvh;
+    z-index: 25;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--zg-border);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.zg-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.85rem 1.05rem;
+  border-block-end: 1px solid var(--zg-border);
+}
+
+.zg-modal-head h1 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-lb-body {
+  padding: 0.95rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  font-size: 0.82rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+}
+
+.zg-meta-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem 0.85rem;
+}
+
+.zg-meta-list dt {
+  color: var(--zg-text-2);
+}
+
+.zg-meta-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.zg-lb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.85rem 1.05rem;
+  border-block-start: 1px solid var(--zg-border);
+}
+
+/* Polished Project Picker Modal */
+dialog.zg-project-dialog[open] {
+  inline-size: min(92dvw, 340px);
+  display: flex;
+  flex-direction: column;
+}
+
+.zg-proj-list {
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-block-size: 62dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.zg-proj-item {
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0.6rem 0.7rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: start;
+  transition: background 110ms ease;
+}
+
+.zg-proj-item:hover {
+  background: var(--zg-surface-2);
+}
+
+.zg-proj-item.active {
+  background: var(--zg-accent-soft);
+}
+
+.zg-proj-avatar {
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.zg-proj-avatar.all {
+  background: var(--zg-surface-2);
+  color: var(--zg-text);
+}
+
+.zg-proj-item-info {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.zg-proj-item-name {
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-proj-item.active .zg-proj-item-name {
+  font-weight: 600;
+  color: var(--zg-accent);
+}
+
+.zg-proj-item-meta {
+  font-size: 0.74rem;
+  color: var(--zg-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-proj-check {
+  color: var(--zg-accent);
+  flex-shrink: 0;
+}
+
+/* Options & Share Sheets */
+dialog.zg-sheet[open] {
+  inline-size: min(92dvw, 460px);
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.zg-options-sheet[open] {
+  inline-size: min(92dvw, 350px);
+  display: flex;
+  flex-direction: column;
+}
+
+.zg-sheet-body {
+  padding: 1rem 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.zg-opt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.zg-opt-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--zg-text-2);
+}
+
+.zg-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.22rem;
+  padding: 0.22rem;
+  border-radius: 999px;
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+}
+
+.zg-seg.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.zg-seg button {
+  border: 0;
+  background: transparent;
+  padding: 0.38rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--zg-text-2);
+  white-space: nowrap;
+}
+
+.zg-seg button.active {
+  background: var(--zg-bg);
+  color: var(--zg-text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+
+.zg-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.36rem 0;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.zg-check-row span:last-of-type {
+  color: var(--zg-text-2);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-check-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.zg-check-left input {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.zg-net-card {
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  border-radius: 16px;
+  padding: 0.9rem;
+  display: flex;
+  gap: 0.95rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.zg-qr-box {
+  background: #fff;
+  padding: 0.4rem;
+  border-radius: 12px;
+  inline-size: 116px;
+  block-size: 116px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.zg-qr-box svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.zg-net-info {
+  flex: 1 1 180px;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.zg-net-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.zg-url-row {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.zg-code-box {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: 0.38rem 0.6rem;
+  border-radius: 10px;
+  background: var(--zg-bg);
+  border: 1px solid var(--zg-border);
+  font-family: var(--zg-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-field {
+  inline-size: 100%;
+  padding: 0.48rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-bg);
+  color: var(--zg-text);
+  font-size: 0.82rem;
+}
+
+.zg-btn-primary {
+  padding: 0.46rem 0.95rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--zg-accent);
+  color: #fff;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.zg-btn-danger {
+  padding: 0.46rem 0.95rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--zg-danger);
+  color: #fff;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.zg-btn-tonal {
+  padding: 0.42rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  color: var(--zg-text);
+  font-weight: 500;
+  font-size: 0.78rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.zg-btn-tonal:hover {
+  background: var(--zg-surface-2);
+}
+
+.zg-toast {
+  position: fixed;
+  inset: auto;
+  inset-block-end: 1.25rem;
+  inset-inline-start: 50%;
+  margin: 0;
+  border: 0;
+  overflow: visible;
+  transform: translateX(-50%) translateY(18px);
+  z-index: 60;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  background: var(--zg-text);
+  color: var(--zg-bg);
+  font-size: 0.82rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.zg-toast[popover]:not(:popover-open):not(.visible) {
+  display: none;
+}
+
+.zg-toast.visible,
+.zg-toast:popover-open.visible {
+  display: inline-flex;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.zg-toast-action {
+  pointer-events: auto;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.16rem 0.55rem;
+  background: color-mix(in srgb, var(--zg-bg) 18%, transparent);
+  color: var(--zg-bg);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: background 120ms ease;
+}
+
+.zg-toast-action:hover {
+  background: color-mix(in srgb, var(--zg-bg) 28%, transparent);
+}
+
+/* =========================================================
+   MEDIA RIGHT-CLICK CONTEXT MENU (Popover + Anchor Positioning)
+   ========================================================= */
+.zg-ctx-anchor {
+  position: fixed;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+}
+
+.zg-ctx-menu {
+  margin: 0;
+  padding: 0.34rem;
+  min-inline-size: 212px;
+  max-inline-size: min(268px, calc(100vw - 16px));
+  border-radius: 14px;
+  border: 1px solid var(--zg-border);
+  background: color-mix(in srgb, var(--zg-surface) 92%, transparent);
+  color: var(--zg-text);
+  box-shadow: var(--zg-shadow);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  overflow: hidden;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@supports not selector(:popover-open) {
+  .zg-ctx-menu[popover]:not(.zg-ctx-open) {
+    display: none;
+  }
+}
+
+.zg-ctx-menu[popover].zg-ctx-open {
+  display: block;
+  position: fixed;
+  z-index: 120;
+}
+
+@supports (position-area: block-end) {
+  .zg-ctx-menu {
+    inset: auto;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .zg-ctx-menu {
+    position: fixed;
+    inset: auto;
+  }
+}
+
+.zg-ctx-menu[data-manual-pos="1"] {
+  position: fixed;
+  position-area: none;
+  inset: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zg-ctx-menu:has(> [focusgroup~="menu"]) {
+    opacity: 0;
+    transition: opacity, translate, display, overlay;
+    transition-duration: 0.14s;
+    transition-behavior: allow-discrete;
+  }
+  @supports selector(:popover-open) {
+    .zg-ctx-menu:has(> [focusgroup~="menu"]) {
+      translate: 0 -0.22rem;
+    }
+    .zg-ctx-menu:has(> [focusgroup~="menu"]):popover-open {
+      opacity: 1;
+      translate: 0 0;
+      transition-duration: 0.1s;
+      @starting-style {
+        opacity: 0;
+        translate: 0 -0.22rem;
+      }
+    }
+  }
+}
+
+.zg-ctx-list {
+  --menu-icon-size: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.zg-ctx-list > button {
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+  inline-size: 100%;
+  min-block-size: 32px;
+  padding: 0.42rem 0.65rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--zg-text);
+  font-size: 0.83rem;
+  font-weight: 450;
+  line-height: 1.25;
+  text-align: start;
+  outline: none;
+  transition: background 90ms ease, color 90ms ease;
+}
+
+.zg-ctx-list > button:hover {
+  background: var(--zg-accent);
+  color: #ffffff;
+}
+
+.zg-ctx-list > button:focus-visible {
+  background: var(--zg-accent);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #ffffff 65%, transparent);
+}
+
+.zg-ctx-list > button:active {
+  opacity: 0.9;
+}
+
+.zg-ctx-ico {
+  flex: none;
+  inline-size: var(--menu-icon-size);
+  block-size: var(--menu-icon-size);
+  display: grid;
+  place-items: center;
+  opacity: 0.86;
+}
+
+.zg-ctx-list > button:hover .zg-ctx-ico,
+.zg-ctx-list > button:focus-visible .zg-ctx-ico {
+  opacity: 1;
+}
+
+.zg-ctx-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-ctx-list .hint {
+  margin-inline-start: auto;
+  padding-inline-start: 0.75rem;
+  font-size: 0.72rem;
+  opacity: 0.58;
+  font-variant-numeric: tabular-nums;
+}
+
+.zg-ctx-list > button:hover .hint,
+.zg-ctx-list > button:focus-visible .hint {
+  opacity: 0.85;
+}
+
+.zg-ctx-list > hr {
+  margin: 0.28rem 0.45rem;
+  border: 0;
+  border-block-start: 1px solid var(--zg-border);
+}
+
+/* Keep context menu legible over dark theater viewer even in Light mode */
+#zg-viewer .zg-ctx-menu {
+  background: rgba(28, 30, 36, 0.94);
+  color: #f1f3f4;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.68);
+}
+
+#zg-viewer .zg-ctx-list > button {
+  color: #f1f3f4;
+}
+
+#zg-viewer .zg-ctx-list > hr {
+  border-block-start-color: rgba(255, 255, 255, 0.13);
+}
+
+/* =========================================================
+   IN-APP ANTIGRAVITY THREAD VIEW (X Thread + Live Composer)
+   ========================================================= */
+.zg-thread-view {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvb;
+}
+
+.zg-thread-view[hidden],
+.zg-timeline-view[hidden],
+.zg-attach-chip[hidden],
+.zg-bridge-hint[hidden] {
+  display: none;
+}
+
+.zg-thread-top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  block-size: 56px;
+  padding-inline: 0.65rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: color-mix(in srgb, var(--zg-bg) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-block-end: 1px solid var(--zg-border);
+}
+
+.zg-thread-head-info {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.zg-thread-head-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.zg-thread-head-sub {
+  font-size: 0.75rem;
+  color: var(--zg-text-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.zg-thread-stream {
+  flex: 1 1 auto;
+  padding: 1rem 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.zg-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-inline-size: 100%;
+}
+
+.zg-msg.user {
+  align-items: flex-end;
+}
+
+.zg-msg.assistant {
+  align-items: flex-start;
+}
+
+.zg-msg-bubble {
+  max-inline-size: min(88%, 500px);
+  padding: 0.68rem 0.92rem;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--zg-accent);
+  color: #ffffff;
+  font-size: 0.91rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.zg-msg-bubble.optimistic {
+  opacity: 0.82;
+}
+
+.zg-msg-assistant-body {
+  inline-size: 100%;
+  font-size: 0.91rem;
+  line-height: 1.52;
+  color: var(--zg-text);
+  overflow-wrap: anywhere;
+}
+
+.zg-msg-assistant-body p {
+  margin: 0 0 0.55rem;
+}
+
+.zg-msg-assistant-body p:last-child {
+  margin-block-end: 0;
+}
+
+.zg-msg-assistant-body h1,
+.zg-msg-assistant-body h2,
+.zg-msg-assistant-body h3 {
+  margin: 0.7rem 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.zg-msg-assistant-body ul,
+.zg-msg-assistant-body ol {
+  margin: 0.25rem 0 0.6rem;
+  padding-inline-start: 1.25rem;
+}
+
+.zg-msg-assistant-body li {
+  margin-block-end: 0.2rem;
+}
+
+.zg-msg-assistant-body code {
+  font-family: var(--zg-mono);
+  font-size: 0.82em;
+  background: var(--zg-surface-2);
+  padding: 0.1rem 0.34rem;
+  border-radius: 5px;
+}
+
+.zg-msg-assistant-body pre {
+  margin: 0.5rem 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.zg-msg-assistant-body pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.zg-msg-assistant-body a {
+  color: var(--zg-accent);
+  text-decoration: none;
+}
+
+.zg-msg-assistant-body a:hover {
+  text-decoration: underline;
+}
+
+.zg-msg-meta {
+  font-size: 0.72rem;
+  color: var(--zg-text-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.zg-tool-pill {
+  font-size: 0.72rem;
+  color: var(--zg-text-2);
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+}
+
+.zg-thread-working {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--zg-text-2);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--zg-surface);
+  border: 1px solid var(--zg-border);
+  align-self: flex-start;
+}
+
+/* Sticky Bottom Message / Queue Composer */
+.zg-thread-composer-wrap {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 20;
+  padding: 0.65rem 0.85rem max(0.8rem, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--zg-bg) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-block-start: 1px solid var(--zg-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.zg-bridge-hint {
+  font-size: 0.74rem;
+  color: var(--zg-text-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.25rem;
+}
+
+.zg-attach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: var(--zg-accent-soft);
+  color: var(--zg-accent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  max-inline-size: 100%;
+}
+
+.zg-attach-chip button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: grid;
+  color: inherit;
+}
+
+.zg-composer-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.45rem;
+  padding: 0.42rem 0.45rem 0.42rem 0.85rem;
+  border-radius: 22px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  transition: border-color 140ms ease;
+}
+
+.zg-composer-box:focus-within {
+  border-color: var(--zg-accent);
+}
+
+.zg-composer-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 24px;
+  max-block-size: 140px;
+  border: 0;
+  background: transparent;
+  color: var(--zg-text);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  resize: none;
+  outline: none;
+  padding-block: 0.24rem;
+}
+
+.zg-composer-input::placeholder {
+  color: var(--zg-text-2);
+}
+
+.zg-send-btn {
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--zg-accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.zg-send-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.zg-send-btn:not(:disabled):hover {
+  transform: scale(1.05);
+}

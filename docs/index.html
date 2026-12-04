@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>ZeroGravity — Live Visual Feed for Google Antigravity</title>
+  <meta name="description" content="Everything your Antigravity agents make, as a live visual feed. Embedded in Antigravity's sidebar and synced to your phone over local Wi-Fi or Cloudflare Tunnel." />
+  <meta property="og:title" content="ZeroGravity — Live Visual Feed for Google Antigravity" />
+  <meta property="og:description" content="Images, diagnostic renders, videos, and audio pulled automatically from every Antigravity thread." />
+  <meta property="og:image" content="media/poster.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <style>
+    :root {
+      --bg: #040508;
+      --surface: #0b0c10;
+      --surface-2: #12141a;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(138, 180, 248, 0.42);
+      --text: #eef0f5;
+      --muted: #8c92a0;
+      --dim: #5e6370;
+      --accent: #8ab4f8;
+      --green: #34d399;
+      --font: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+      --mono: "SF Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
+      --radius: 16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(66, 133, 244, 0.09), transparent 60%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        var(--bg);
+      background-size: 100% 100%, 72px 72px, 72px 72px, 100% 100%;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+    /* Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(4, 5, 8, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+    .brand img { width: 22px; height: 22px; display: block; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 7px 14px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .nav-cta:hover {
+      background: rgba(138, 180, 248, 0.14);
+      border-color: var(--border-hi);
+    }
+
+    /* Main container */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 64px 24px 96px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .eyebrow .g1 { color: #4285F4; font-weight: 600; }
+    .eyebrow .g2 { color: #EA4335; font-weight: 600; }
+    .eyebrow .g3 { color: #FBBC04; font-weight: 600; }
+    .eyebrow .g4 { color: #34A853; font-weight: 600; }
+    .eyebrow strong { color: var(--text); font-weight: 500; }
+
+    h1 {
+      margin: 0;
+      max-width: 820px;
+      font-size: clamp(2.35rem, 5.2vw, 4.15rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      color: #fff;
+    }
+    .grad {
+      background: linear-gradient(90deg, #8ab4f8 0%, #7ee0c3 32%, #ffd56b 58%, #ff8a7a 80%, #c79bff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lead {
+      margin: 22px 0 0;
+      max-width: 640px;
+      font-size: clamp(1.02rem, 1.8vw, 1.2rem);
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* One-line installer pill */
+    .install-bar {
+      margin-top: 34px;
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 8px 8px 18px;
+      border-radius: 14px;
+      background: rgba(14, 16, 22, 0.92);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.2s ease;
+    }
+    .install-bar:hover, .install-bar:focus-within {
+      border-color: var(--border-hi);
+    }
+    .install-code {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      color: #d6e4ff;
+      user-select: all;
+    }
+    .install-code::-webkit-scrollbar { display: none; }
+    .install-code .prompt { color: var(--dim); user-select: none; margin-right: 8px; }
+    .copy-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(138, 180, 248, 0.35);
+      background: rgba(66, 133, 244, 0.16);
+      color: #e8f1ff;
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .copy-btn:hover { background: rgba(66, 133, 244, 0.28); border-color: rgba(138, 180, 248, 0.65); }
+    .copy-btn.copied { background: rgba(52, 211, 153, 0.18); border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+
+    .hero-meta {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--dim);
+    }
+    .hero-meta a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+    .hero-meta a:hover { color: var(--text); }
+
+    /* Hero video stage */
+    .stage-wrap {
+      margin-top: 48px;
+      width: 100%;
+      position: relative;
+      border-radius: 20px;
+      padding: 1px;
+      background: linear-gradient(155deg, rgba(138, 180, 248, 0.35), rgba(255, 255, 255, 0.08) 45%, rgba(168, 85, 247, 0.28));
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.85), 0 0 80px rgba(66, 133, 244, 0.08);
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 19px;
+      overflow: hidden;
+      background: #040508;
+    }
+    .stage video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .video-controls {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 5;
+    }
+    .vbtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(6, 8, 12, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #edf2ff;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .vbtn:hover { background: rgba(18, 24, 38, 0.92); border-color: rgba(138, 180, 248, 0.55); }
+    .vbtn.sound-off { border-color: rgba(138, 180, 248, 0.5); background: rgba(18, 30, 56, 0.88); }
+
+    /* Features */
+    .grid {
+      margin-top: 84px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      padding: 26px;
+      border-radius: var(--radius);
+      background: rgba(11, 12, 16, 0.82);
+      border: 1px solid var(--border);
+    }
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* Install section */
+    .install-section {
+      margin-top: 84px;
+      padding: 36px;
+      border-radius: 20px;
+      background: rgba(11, 12, 16, 0.88);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .install-section { grid-template-columns: 1fr; padding: 24px; }
+    }
+    .install-section h2 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      letter-spacing: -0.025em;
+    }
+    .install-section p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .steps li {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .steps .num {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .steps code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #d6e4ff;
+      background: rgba(66, 133, 244, 0.12);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13.5px;
+      color: var(--dim);
+    }
+    footer a:hover { color: var(--text); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero > * {
+        animation: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .hero > *:nth-child(2) { animation-delay: 0.05s; }
+      .hero > *:nth-child(3) { animation-delay: 0.1s; }
+      .hero > *:nth-child(4) { animation-delay: 0.15s; }
+      .hero > *:nth-child(5) { animation-delay: 0.2s; }
+      .hero > *:nth-child(6) { animation-delay: 0.24s; }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <img src="logo.svg" alt="" width="22" height="22" />
+        ZeroGravity
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#install">Install</a>
+        <a href="https://github.com/birchcode/zerogravity" class="nav-cta" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">
+        <span>Powered by</span>
+        <span><span class="g1">G</span><span class="g2">o</span><span class="g3">o</span><span class="g1">g</span><span class="g4">l</span><span class="g2">e</span></span>
+        <strong>Antigravity</strong>
+      </div>
+
+      <h1>Everything your agents make, <span class="grad">as a live visual feed.</span></h1>
+      <p class="lead">
+        ZeroGravity lifts images, diagnostic renders, videos, and audio straight out of your Antigravity threads — embedded in your sidebar and synced to your phone.
+      </p>
+
+      <div class="install-bar" role="region" aria-label="One-line installer">
+        <div class="install-code" id="install-cmd"><span class="prompt">$</span>curl -fsSL https://raw.githubusercontent.com/birchcode/zerogravity/main/install.sh | bash</div>
+        <button type="button" class="copy-btn" id="copy-btn">Copy</button>
+      </div>
+      <div class="hero-meta">
+        <span>macOS &amp; Linux · Node.js 22.5+</span>
+        <span>·</span>
+        <a href="https://raw.githubusercontent.com/birchcode/zerogravity/main/install.sh" target="_blank" rel="noopener">Inspect install.sh</a>
+        <span>·</span>
+        <a href="https://github.com/birchcode/zerogravity" target="_blank" rel="noopener">Source on GitHub</a>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage">
+          <video
+            id="hero-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="media/poster.jpg"
+          >
+            <source src="media/zerogravity-hero.mp4" type="video/mp4" />
+          </video>
+          <div class="video-controls">
+            <button type="button" class="vbtn sound-off" id="sound-btn">Sound On</button>
+            <button type="button" class="vbtn" id="play-btn">Pause</button>
+            <button type="button" class="vbtn" id="fs-btn">Fullscreen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Highlights">
+      <article class="card">
+        <div class="card-tag">01 · Live Index</div>
+        <h2>Every thread, zero manual exports</h2>
+        <p>Watches your Antigravity brain directory incrementally with Node's built-in SQLite, grouping burst renders, shader diffs, and captures by project and thread.</p>
+      </article>
+      <article class="card">
+        <div class="card-tag">02 · Anywhere</div>
+        <h2>Inspect and reply from your phone</h2>
+        <p>Swipe through variations, play renders full screen, and queue messages into active threads over local Wi-Fi QR or a PIN-protected Cloudflare Tunnel.</p>
+      </article>
+      <article class="card">
+        <div class="card-tag">03 · Native Sidebar</div>
+        <h2>Lives right inside Antigravity</h2>
+        <p>Installs as an Antigravity MCP App plugin with left-sidebar and side-pane views, native macOS copy/save actions, and an always-on LaunchAgent daemon.</p>
+      </article>
+    </section>
+
+    <section class="install-section" id="install">
+      <div>
+        <h2>Up and running in 30 seconds</h2>
+        <p>
+          The installer clones ZeroGravity into <code>~/.zerogravity</code>, builds the single-file web &amp; MCP App bundles, registers the Antigravity sidebar plugin + thread bridge, and starts the background server on port <code>4242</code>.
+        </p>
+      </div>
+      <ol class="steps">
+        <li><span class="num">01</span><span>Run the one-liner above in your terminal (requires <code>git</code> and <code>node &ge; 22.5</code>).</span></li>
+        <li><span class="num">02</span><span>Click <strong>ZeroGravity</strong> in Antigravity's left sidebar or open <code>http://127.0.0.1:4242</code>.</span></li>
+        <li><span class="num">03</span><span>Tap <strong>Share</strong> inside ZeroGravity to scan the Wi-Fi QR code or enable a Cloudflare Tunnel.</span></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <span>ZeroGravity · Powered by Google Antigravity</span>
+    <a href="https://github.com/birchcode/zerogravity" target="_blank" rel="noopener">github.com/birchcode/zerogravity</a>
+  </footer>
+
+  <script>
+    const CMD = 'curl -fsSL https://raw.githubusercontent.com/birchcode/zerogravity/main/install.sh | bash';
+    const copyBtn = document.getElementById('copy-btn');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(CMD);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = CMD;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyBtn.textContent = 'Copied';
+      copyBtn.classList.add('copied');
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy';
+        copyBtn.classList.remove('copied');
+      }, 2000);
+    });
+
+    const video = document.getElementById('hero-video');
+    const soundBtn = document.getElementById('sound-btn');
+    const playBtn = document.getElementById('play-btn');
+    const fsBtn = document.getElementById('fs-btn');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.pause();
+      playBtn.textContent = 'Play';
+    }
+
+    soundBtn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      if (!video.muted && video.paused) video.play().catch(() => {});
+      soundBtn.textContent = video.muted ? 'Sound On' : 'Mute';
+      soundBtn.classList.toggle('sound-off', video.muted);
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (video.paused) {
+        video.play().catch(() => {});
+        playBtn.textContent = 'Pause';
+      } else {
+        video.pause();
+        playBtn.textContent = 'Play';
+      }
+    });
+
+    fsBtn.addEventListener('click', () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (video.requestFullscreen) {
+        video.requestFullscreen().catch(() => {});
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>
