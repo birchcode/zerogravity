@@ -1,8 +1,6 @@
 # ZeroGravity
 
-**Everything your agents make, as a live visual feed.**
-
-ZeroGravity is a live visual companion server and embedded Google Antigravity sidebar app that watches Antigravity's generated media (images, diagnostic renders, videos, and audio) across all threads and projects — viewable inside Antigravity or from your phone over local Wi-Fi or a PIN-protected Cloudflare Tunnel.
+**Everything your Google Antigravity agents make, as a live visual feed.**
 
 **[Watch the film & one-pager →](https://birchcode.github.io/zerogravity/)**
 
@@ -12,15 +10,26 @@ ZeroGravity is a live visual companion server and embedded Google Antigravity si
 curl -fsSL https://raw.githubusercontent.com/birchcode/zerogravity/main/install.sh | bash
 ```
 
-Requires **Git** and **Node.js 22.5+** (for built-in `node:sqlite`). On macOS, the installer also registers an always-on `LaunchAgent` (`com.zerogravity.server`) so the feed and Cloudflare Tunnel stay alive across Antigravity restarts.
+Requires **Git** and **Node.js 22.5+** (`node:sqlite`). On macOS, the installer registers the Antigravity sidebar/side-pane plugin, Thread Bridge sidecar, and an always-on `LaunchAgent` (`com.zerogravity.server`) on port `4242`.
 
-## Features
-- **Live FSEvents Watcher & Fast SQLite Index**: Watches `~/.gemini/antigravity/brain` incrementally using Node's built-in `node:sqlite`, joining project names, thread titles, subagent labels, and live running indicators.
-- **Feed + Grid + Contained Full-Screen Viewer**: Groups burst generations into swipeable multi-image posts, with toggleable Grid mode, full-screen variation swiping, native macOS right-click Copy & Save, and inline `Show N new posts` live updates.
-- **Audio, Video & Images**: Cached JPEG thumbnails (`sips`/`ffmpeg`), HTTP `Range` streaming, muted auto-play videos, and interactive audio waveforms.
-- **Reply to Any Thread**: Open any post's thread view and send or queue messages back into Antigravity via the bundled Thread Bridge sidecar.
-- **Local Wi-Fi & Persistent Cloudflare Tunnel**: Built-in QR codes for instant phone browsing on Wi-Fi, plus one-click PIN-protected Cloudflare Quick Tunnel (`trycloudflare.com`) or custom Named Tunnel (`CLOUDFLARE_TUNNEL_TOKEN`).
-- **Embedded Antigravity Sidebar Plugin**: Packaged as an Antigravity MCP App plugin with both left-sidebar (`global`) and conversation side-pane (`aux_pane`) entrypoints.
+---
+
+## Right Side-Pane Companion in Antigravity
+Keep ZeroGravity pinned on the right panel beside any active conversation — watch diagnostic renders, diffs, and screenshots appear live as your agents work.
+
+![ZeroGravity open in Antigravity's right side pane](docs/media/showcase-sidepane.jpg)
+
+## Full-Canvas Sidebar App
+Click **ZeroGravity** in Antigravity's left sidebar to browse everything across all projects in Feed or Grid mode.
+
+![ZeroGravity selected in Antigravity's left sidebar](docs/media/showcase-sidebar-app.jpg)
+
+## Live on Your Phone
+Scan the local Wi-Fi QR code or enable a PIN-protected Cloudflare Tunnel straight from **Share** — see `Show N new posts` arrive live, swipe variations full screen, and reply directly into running threads.
+
+![ZeroGravity mobile feed, variation viewer, and thread reply](docs/media/showcase-mobile.jpg)
+
+---
 
 ## Commands
 ```bash
