@@ -2330,9 +2330,12 @@ export function mountZeroGravity(rootEl, options = {}) {
       e.currentTarget.textContent = state.viewer.attachTimestamp ? `@ ${formatDuration(t)}` : 'No timestamp';
     });
 
+    let commentSubmitting = false;
     async function submitComment({ sendToThread = false } = {}) {
+      if (commentSubmitting) return;
       const text = inputEl.value.trim();
       if (!text) return;
+      commentSubmitting = true;
       const videoTimeSec =
         isVideo && state.viewer.attachTimestamp && activeViewerVideo
           ? Number((activeViewerVideo.currentTime || 0).toFixed(2))
@@ -2374,6 +2377,8 @@ export function mountZeroGravity(rootEl, options = {}) {
         renderCommentsDrawer();
       } catch (err) {
         showToast(err?.message || 'Could not save comment');
+      } finally {
+        commentSubmitting = false;
       }
     }
 
@@ -2387,7 +2392,7 @@ export function mountZeroGravity(rootEl, options = {}) {
     });
 
     inputEl?.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         submitComment({ sendToThread: canLiveSend });
       }
@@ -3210,7 +3215,7 @@ export function mountZeroGravity(rootEl, options = {}) {
     el.tvInput.style.blockSize = `${Math.min(140, el.tvInput.scrollHeight)}px`;
   });
   el.tvInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       el.tvForm.requestSubmit();
     }
