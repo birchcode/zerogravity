@@ -171,3 +171,208 @@ export function readConversationThread(rootConversationId, indexer) {
     totalMedia: allMedia.length,
   };
 }
+
+// =========================================================
+// FAST MTIME-CACHED POST NOTE EXTRACTION FOR FEED CARDS
+// =========================================================
+const NOTE_CACHE = new Map(); // rootConversationId -> { mtimeMs, turns: [{ role, ts, raw }] }
+const NOTE_CACHE_MAX = 80;
+
+function stripMarkdownToPlain(text) {
+  if (!text) return '';
+  return String(text)
+    // Remove fenced code blocks completely
+    .replace(/```[\s\S]*?```/g, ' ')
+    // Remove HTML tags / system blocks
+    .replace(/<[^>]+>/g, ' ')
+    // Convert markdown links [label](url) -> label (drop if label is just a bare filename or URL)
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label) => label)
+    // Remove bare file:// or http(s):// URLs
+    .replace(/\b(?:file|https?):\/\/\S+/gi, '')
+    // Strip markdown formatting chars
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*•>]\s+/gm, '')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*([^*\n]+)\*/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function summarizeNote(raw, maxLen = 210) {
+  if (!raw) return '';
+  // Split into meaningful lines, skipping markdown tables, dividers, and tiny headings
+  const lines = String(raw)
+    .replace(/```[\s\S]*?```/g, '\n')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('|') && !/^[-*_]{3,}$/.test(l) && !/^#{1,6}\s+/.test(l));
+
+  let picked = '';
+  for (const line of lines) {
+    const clean = stripMarkdownToPlain(line);
+    if (clean.length < 18) continue;
+    picked = picked ? `${picked} ${clean}` : clean;
+    if (picked.length >= maxLen) break;
+  }
+  if (!picked) picked = stripMarkdownToPlain(raw);
+  if (picked.length > maxLen) {
+    picked = `${picked.slice(0, maxLen - 1).replace(/\s+\S*$/, '').trim()}…`;
+  }
+  return picked;
+}
+
+function loadCachedTurns(rootConversationId) {
+  if (!rootConversationId) return [];
+  const transcriptPath = path.join(
+    BRAIN_DIR,
+    rootConversationId,
+    '.system_generated',
+    'logs',
+    'transcript.jsonl',
+  );
+
+  let stat;
+  try {
+    stat = fs.statSync(transcriptPath);
+  } catch {
+    NOTE_CACHE.delete(rootConversationId);
+    return [];
+  }
+
+  const cached = NOTE_CACHE.get(rootConversationId);
+  if (cached && cached.mtimeMs === stat.mtimeMs) {
+    return cached.turns;
+  }
+
+  const turns = [];
+  try {
+    const raw = fs.readFileSync(transcriptPath, 'utf8');
+    for (const line of raw.split('\n')) {
+      if (!line.trim()) continue;
+      let step;
+      try {
+        step = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      const ts = parseIsoMs(step.created_at);
+      if (step.type === 'USER_INPUT' && step.source !== 'SYSTEM') {
+        const text = cleanUserContent(step.content);
+        if (text && !text.startsWith('<SYSTEM_MESSAGE>')) {
+          turns.push({ role: 'user', ts, raw: text });
+        }
+      } else if (step.type === 'PLANNER_RESPONSE') {
+        const text = typeof step.content === 'string' ? step.content.trim() : '';
+        if (text) {
+          turns.push({ role: 'assistant', ts, raw: text });
+        }
+      }
+    }
+  } catch {
+    // ignore unreadable transcript
+  }
+
+  if (NOTE_CACHE.size >= NOTE_CACHE_MAX) {
+    const firstKey = NOTE_CACHE.keys().next().value;
+    if (firstKey) NOTE_CACHE.delete(firstKey);
+  }
+  NOTE_CACHE.set(rootConversationId, { mtimeMs: stat.mtimeMs, turns });
+  return turns;
+}
+
+/**
+ * Extracts a concise, human-readable context note for a feed post from its
+ * conversation transcript:
+ *   1. Exact bullet/line in an assistant reply mentioning any item's filename
+ *   2. Nearest assistant reply right after/around the media timestamp
+ *   3. Nearest preceding user prompt (or threadPreview) if agent hasn't replied yet
+ */
+export function extractPostNote(rootConversationId, items, threadTitle = '', threadPreview = '') {
+  const turns = loadCachedTurns(rootConversationId);
+  const head = items?.[0];
+  const refMs = head?.mtimeMs || 0;
+  const filenames = (items || [])
+    .map((i) => String(i.filename || '').toLowerCase())
+    .filter((f) => f.length >= 4);
+
+  const normalizeCompare = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const titleNorm = normalizeCompare(threadTitle);
+  const accept = (candidate) => {
+    const s = String(candidate || '').trim();
+    if (s.length < 12) return '';
+    const norm = normalizeCompare(s);
+    if (!norm || norm === titleNorm) return '';
+    return s;
+  };
+
+  if (turns.length > 0) {
+    // 1. Look for a specific line in an assistant turn that mentions one of the media filenames
+    if (filenames.length > 0) {
+      for (let i = turns.length - 1; i >= 0; i -= 1) {
+        const turn = turns[i];
+        if (turn.role !== 'assistant') continue;
+        const lower = turn.raw.toLowerCase();
+        const hitName = filenames.find((fn) => lower.includes(fn));
+        if (!hitName) continue;
+        const matchingLine = turn.raw
+          .split('\n')
+          .map((l) => l.trim())
+          .find((l) => l.toLowerCase().includes(hitName));
+        if (matchingLine) {
+          const clean = accept(summarizeNote(matchingLine, 210));
+          if (clean) return clean;
+        }
+        const cleanTurn = accept(summarizeNote(turn.raw, 210));
+        if (cleanTurn) return cleanTurn;
+      }
+    }
+
+    // 2. Nearest assistant reply right after (within 4 min) or just before (within 30s) the media
+    if (refMs > 0) {
+      let bestAssistant = null;
+      let bestDelta = Infinity;
+      for (const turn of turns) {
+        if (turn.role !== 'assistant' || !turn.ts) continue;
+        const delta = turn.ts - refMs;
+        if (delta >= -30000 && delta <= 240000) {
+          const score = delta >= 0 ? delta : Math.abs(delta) * 2;
+          if (score < bestDelta) {
+            bestDelta = score;
+            bestAssistant = turn;
+          }
+        }
+      }
+      if (bestAssistant) {
+        const clean = accept(summarizeNote(bestAssistant.raw, 210));
+        if (clean) return clean;
+      }
+
+      // 3. Nearest preceding user prompt (within 15 min) while agent is still running
+      let bestUser = null;
+      for (let i = turns.length - 1; i >= 0; i -= 1) {
+        const turn = turns[i];
+        if (turn.role === 'user' && turn.ts && turn.ts <= refMs + 15000 && refMs - turn.ts <= 900000) {
+          bestUser = turn;
+          break;
+        }
+      }
+      if (bestUser) {
+        const clean = accept(summarizeNote(bestUser.raw, 190));
+        if (clean) return clean;
+      }
+    }
+
+    // Fallback: latest assistant turn in the thread
+    for (let i = turns.length - 1; i >= 0; i -= 1) {
+      if (turns[i].role === 'assistant') {
+        const clean = accept(summarizeNote(turns[i].raw, 210));
+        if (clean) return clean;
+      }
+    }
+  }
+
+  return accept(summarizeNote(threadPreview, 190));
+}

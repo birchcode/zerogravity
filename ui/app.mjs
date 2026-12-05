@@ -1568,6 +1568,7 @@ export function mountZeroGravity(rootEl, options = {}) {
         </div>
 
         <button type="button" class="zg-tweet-text-btn" data-open-thread="${escapeHtml(post.rootConversationId)}" title="Open conversation thread">${escapeHtml(post.threadTitle)}</button>
+        ${post.note ? `<button type="button" class="zg-tweet-note" data-open-thread="${escapeHtml(post.rootConversationId)}" title="Open conversation thread">${escapeHtml(post.note)}</button>` : ''}
 
         <div class="zg-media-box">${buildMediaInnerHtml(post, isAboveFold)}</div>
 
@@ -1881,6 +1882,9 @@ export function mountZeroGravity(rootEl, options = {}) {
     el.threadView.hidden = true;
     el.timelineView.hidden = false;
     window.scrollTo({ top: state.timelineScrollY, behavior: 'instant' });
+    if (state.pendingItems.size > 0 && state.timelineScrollY < 180 && !state.search.trim()) {
+      loadFeed({ reset: true });
+    }
     if (!prefersReducedMotion) {
       for (const v of visibleVideos) {
         if (v.isConnected) v.play().catch(() => {});
@@ -2211,7 +2215,7 @@ export function mountZeroGravity(rootEl, options = {}) {
           <dt>Size</dt><dd>${formatBytes(item.sizeBytes)}${item.width && item.height ? ` · ${item.width}×${item.height}` : ''}${item.durationSec ? ` · ${formatDuration(item.durationSec)}` : ''}</dd>
           <dt>Path</dt><dd><code style="font-family:var(--zg-mono);font-size:0.74rem">${escapeHtml(item.relPath)}</code></dd>
         </dl>
-        ${post?.threadPreview ? `<p style="margin:0;color:var(--zg-text-2);font-size:0.8rem;line-height:1.5">${escapeHtml(post.threadPreview)}</p>` : ''}
+        ${post?.note || post?.threadPreview ? `<p style="margin:0;color:var(--zg-text-2);font-size:0.8rem;line-height:1.5">${escapeHtml(post.note || post.threadPreview)}</p>` : ''}
       </div>
       <div class="zg-lb-actions">
         <button type="button" class="zg-btn-primary" id="zg-lb-open-thread">Open thread</button>
@@ -2480,7 +2484,10 @@ export function mountZeroGravity(rootEl, options = {}) {
         <span class="zg-v-author-handle">${escapeHtml(handle)} · ${formatRelTime(item.mtimeMs)}</span>
       </div>
     `;
-    el.viewerCaption.textContent = item.threadTitle || item.filename;
+    const postNote = state.viewer.post?.note || '';
+    el.viewerCaption.innerHTML = postNote
+      ? `<div>${escapeHtml(item.threadTitle || item.filename)}</div><div class="zg-v-note">${escapeHtml(postNote)}</div>`
+      : escapeHtml(item.threadTitle || item.filename);
 
     syncViewerStar(item);
     syncViewerCommentPill(item);
@@ -3356,6 +3363,86 @@ export function mountZeroGravity(rootEl, options = {}) {
   );
   scrollObserver.observe(el.sentinel);
 
+  let activeEventSource = null;
+  let hadConnectedOnce = false;
+  let lastForegroundSyncAt = 0;
+  let foregroundSyncInFlight = false;
+
+  async function syncOnReturn({ force = false } = {}) {
+    const now = Date.now();
+    if (!force && (foregroundSyncInFlight || now - lastForegroundSyncAt < 900)) return;
+    lastForegroundSyncAt = now;
+
+    if (state.threadView.open) {
+      refreshThreadView({ initial: false });
+      return;
+    }
+
+    // Reconnect SSE if it closed while the tab/plugin/phone was backgrounded
+    if (!mcpTransport && (!activeEventSource || activeEventSource.readyState === EventSource.CLOSED)) {
+      connectEvents();
+    }
+
+    scheduleLoadStats(150);
+
+    // Don't disrupt open modals/viewer or active search typing
+    if (el.viewer.open || el.optionsDialog.open || el.shareDialog.open) return;
+    if (state.loading) return;
+
+    const atTop = window.scrollY < 180 && !state.search.trim();
+
+    // If pending items already arrived while away and user is at top, load them immediately
+    if (state.pendingItems.size > 0 && atTop) {
+      loadFeed({ reset: true });
+      return;
+    }
+
+    foregroundSyncInFlight = true;
+    try {
+      const data = await apiJson(`/api/feed?${buildFeedParams().toString()}`);
+      const freshPosts = data.posts || [];
+      const existingIds = new Set(state.posts.flatMap((p) => p.items.map((i) => i.id)));
+      const newItems = [];
+      for (const p of freshPosts) {
+        for (const it of p.items) {
+          if (!existingIds.has(it.id)) newItems.push(it);
+        }
+      }
+
+      if (newItems.length > 0) {
+        if (atTop) {
+          loadFeed({ reset: true });
+        } else {
+          for (const it of newItems) {
+            state.pendingItems.set(it.id, it);
+          }
+          renderPendingBanner();
+        }
+      }
+    } catch {
+      // ignore transient foreground sync error
+    } finally {
+      foregroundSyncInFlight = false;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncOnReturn();
+  });
+  window.addEventListener('focus', () => syncOnReturn());
+  window.addEventListener('pageshow', (ev) => {
+    if (ev.persisted) syncOnReturn({ force: true });
+  });
+  if (typeof IntersectionObserver !== 'undefined') {
+    let wasHiddenInPane = false;
+    const visObs = new IntersectionObserver((entries) => {
+      const visible = entries.some((e) => e.isIntersecting);
+      if (visible && wasHiddenInPane) syncOnReturn();
+      wasHiddenInPane = !visible;
+    });
+    visObs.observe(rootEl);
+  }
+
   function connectEvents() {
     if (mcpTransport) {
       // MCP RPC mode (Antigravity Remote mobile without direct HTTP): poll gently for fresh media
@@ -3363,6 +3450,7 @@ export function mountZeroGravity(rootEl, options = {}) {
       el.liveDot.className = 'zg-live-dot';
       el.liveDot.title = 'Connected via Antigravity Remote';
       setInterval(async () => {
+        if (document.visibilityState === 'hidden') return;
         try {
           const data = await apiJson(`/api/feed?${buildFeedParams().toString()}`);
           const freshPosts = data.posts || [];
@@ -3387,10 +3475,22 @@ export function mountZeroGravity(rootEl, options = {}) {
       return;
     }
 
+    if (activeEventSource) {
+      try {
+        activeEventSource.close();
+      } catch {}
+    }
+
     const es = new EventSource(urlFor('/api/events'));
+    activeEventSource = es;
     es.addEventListener('connected', () => {
+      const wasReconnect = hadConnectedOnce && !state.connected;
+      hadConnectedOnce = true;
       state.connected = true;
       loadStats();
+      if (wasReconnect && document.visibilityState === 'visible') {
+        syncOnReturn({ force: true });
+      }
     });
 
     es.addEventListener('media:added', (ev) => {

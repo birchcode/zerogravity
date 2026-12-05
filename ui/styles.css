@@ -654,6 +654,41 @@ button {
   color: var(--zg-accent);
 }
 
+.zg-tweet-note {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin-top: 2px;
+  text-align: start;
+  font-size: 0.84rem;
+  line-height: 1.44;
+  color: var(--zg-text-2);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  line-clamp: 3;
+  overflow: clip;
+  cursor: pointer;
+}
+
+.zg-tweet-note:hover {
+  color: var(--zg-text);
+}
+
+.zg-v-note {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: clip;
+  margin-top: 3px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--zg-text-2);
+  font-weight: 400;
+}
+
 @container shell (inline-size < 420px) {
   .zg-avatar {
     inline-size: 36px;

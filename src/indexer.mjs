@@ -13,6 +13,7 @@ import {
 } from './config.mjs';
 import { ConversationMetadataStore } from './metadata.mjs';
 import { probeImageDimensionsSync } from './thumbnails.mjs';
+import { extractPostNote } from './transcript.mjs';
 
 function makeId(relPath) {
   return crypto.createHash('sha1').update(relPath).digest('hex').slice(0, 16);
@@ -797,6 +798,11 @@ export class MediaIndexer extends EventEmitter {
     const hasMore = consumedItems < items.length || rows.length === fetchRowsLimit;
     const lastPost = posts[posts.length - 1];
     const lastItem = lastPost?.items[lastPost.items.length - 1];
+
+    // Enrich each returned post with a concise contextual note from its conversation transcript
+    for (const post of posts) {
+      post.note = extractPostNote(post.rootConversationId, post.items, post.threadTitle, post.threadPreview);
+    }
 
     return {
       posts,
