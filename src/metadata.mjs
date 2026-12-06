@@ -245,6 +245,7 @@ export class ConversationMetadataStore {
           threadPreview: cleanSnippet(root.preview || row.preview, 220),
           subagentLabel,
           isLive,
+          status: row.status || root.status || '',
           lastModifiedTime: row.last_modified_time || '',
         });
       }
@@ -293,6 +294,25 @@ export class ConversationMetadataStore {
       if (meta.isLive) live.add(meta.rootConversationId);
     }
     return live;
+  }
+
+  /**
+   * Returns recent top-level conversations sorted by lastModifiedTime DESC.
+   */
+  getRecentRootConversations({ project = 'all', maxAgeMs = 3 * 24 * 60 * 60 * 1000, limit = 40 } = {}) {
+    this.refresh(false);
+    const now = Date.now();
+    const list = [];
+    for (const meta of this.byId.values()) {
+      if (meta.conversationId !== meta.rootConversationId) continue;
+      if (project && project !== 'all' && meta.projectName !== project) continue;
+      const lastModMs = meta.lastModifiedTime ? Date.parse(meta.lastModifiedTime) : 0;
+      if (!Number.isFinite(lastModMs) || lastModMs <= 0) continue;
+      if (maxAgeMs > 0 && now - lastModMs > maxAgeMs) continue;
+      list.push({ ...meta, lastModMs });
+    }
+    list.sort((a, b) => b.lastModMs - a.lastModMs);
+    return list.slice(0, limit);
   }
 
   getProjectIcon(projectName) {

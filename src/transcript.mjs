@@ -266,8 +266,20 @@ function loadCachedTurns(rootConversationId) {
         }
       } else if (step.type === 'PLANNER_RESPONSE') {
         const text = typeof step.content === 'string' ? step.content.trim() : '';
-        if (text) {
-          turns.push({ role: 'assistant', ts, raw: text });
+        const calls = Array.isArray(step.tool_calls) ? step.tool_calls : [];
+        const askedQuestion = calls.some((tc) => {
+          const name = String(tc?.name || tc?.function?.name || '').toLowerCase();
+          if (name.includes('ask_question') || name.includes('ask_custom_permission')) return true;
+          if (name.includes('write_file') || name.includes('edit_file')) {
+            const argsStr = typeof tc?.arguments === 'string' ? tc.arguments : JSON.stringify(tc?.arguments || '');
+            if (argsStr.includes('"RequestFeedback":true') || argsStr.includes('"RequestFeedback": true')) {
+              return true;
+            }
+          }
+          return false;
+        });
+        if (text || askedQuestion) {
+          turns.push({ role: 'assistant', ts, raw: text, askedQuestion, toolCount: calls.length });
         }
       }
     }
@@ -375,4 +387,53 @@ export function extractPostNote(rootConversationId, items, threadTitle = '', thr
   }
 
   return accept(summarizeNote(threadPreview, 190));
+}
+
+/**
+ * Summarizes the latest turn of a conversation for ZeroGravity's Needs Attention
+ * strip and feed status cards.
+ */
+export function extractThreadAttentionSummary(rootConversationId, threadTitle = '', threadPreview = '') {
+  const turns = loadCachedTurns(rootConversationId);
+  if (turns.length === 0) {
+    const fallback = summarizeNote(threadPreview, 220);
+    return {
+      lastRole: '',
+      lastTurnTs: 0,
+      summary: fallback,
+      needsInput: false,
+      turnCount: 0,
+    };
+  }
+
+  const last = turns[turns.length - 1];
+  let lastAssistant = null;
+  for (let i = turns.length - 1; i >= 0; i -= 1) {
+    if (turns[i].role === 'assistant' && turns[i].raw) {
+      lastAssistant = turns[i];
+      break;
+    }
+  }
+
+  const rawText = lastAssistant?.raw || '';
+  const summary = summarizeNote(rawText || threadPreview, 230);
+
+  // Detect whether the agent is waiting for a user decision/answer
+  let needsInput = Boolean(last.role === 'assistant' && last.askedQuestion);
+  if (!needsInput && last.role === 'assistant' && rawText) {
+    const tail = rawText.trim().slice(-240);
+    const nonEmptyLines = tail.split('\n').map((l) => l.trim()).filter(Boolean);
+    const finalLine = nonEmptyLines[nonEmptyLines.length - 1] || '';
+    if (finalLine.endsWith('?')) {
+      needsInput = true;
+    }
+  }
+
+  return {
+    lastRole: last.role,
+    lastTurnTs: last.ts || 0,
+    summary: summary || summarizeNote(threadTitle, 140),
+    needsInput,
+    turnCount: turns.length,
+  };
 }

@@ -423,6 +423,9 @@ export class ZeroGravityServer {
     if (threadMatch && req.method === 'GET') {
       const convId = threadMatch[1];
       this.indexer.metadata.refresh(false);
+      if (url.searchParams.get('markSeen') === '1') {
+        this.indexer.markThreadSeen(convId, { dismiss: false });
+      }
       const thread = readConversationThread(convId, this.indexer);
       const agentApi = await getAgentApiStatus();
       sendJson(res, 200, {
@@ -430,6 +433,36 @@ export class ZeroGravityServer {
         canSendMessage: agentApi.available,
         agentApiMode: agentApi.mode,
       });
+      return;
+    }
+
+    // Mark a conversation thread as seen / dismissed in Needs Attention
+    const seenMatch = /^\/api\/conversations\/([a-zA-Z0-9-]+)\/seen$/.exec(pathname);
+    if (seenMatch && req.method === 'POST') {
+      const convId = seenMatch[1];
+      const body = await readJsonBody(req);
+      this.indexer.markThreadSeen(convId, { dismiss: Boolean(body?.dismiss) });
+      this.broadcastSse('attention', { rootConversationId: convId, ts: Date.now() });
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+
+    // Attention strip: completed & needs-input conversations
+    if (pathname === '/api/attention' && req.method === 'GET') {
+      const project = url.searchParams.get('project') || 'all';
+      const data = this.indexer.getAttentionThreads({ project });
+      sendJson(res, 200, { items: data.items, counts: data.counts });
+      return;
+    }
+
+    if (pathname === '/api/attention/clear' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const cleared = this.indexer.markAllAttentionSeen({
+        project: body?.project || 'all',
+        dismiss: Boolean(body?.dismiss),
+      });
+      this.broadcastSse('attention', { cleared, ts: Date.now() });
+      sendJson(res, 200, { ok: true, cleared });
       return;
     }
 

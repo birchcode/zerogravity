@@ -363,6 +363,7 @@ export function mountZeroGravity(rootEl, options = {}) {
     nextCursor: null,
     loading: false,
     stats: null,
+    attention: { items: [], counts: { needsInput: 0, completed: 0, running: 0, totalUnread: 0 } },
     agentApiAvailable: false,
     projectIcons: new Map(),
     isRemote: false,
@@ -474,6 +475,8 @@ export function mountZeroGravity(rootEl, options = {}) {
             <span class="zg-thread-banner-title" id="zg-thread-banner-title"></span>
             <button type="button" class="zg-btn-tonal" id="zg-thread-copy" title="Copy title for ⌘K">⌘K title</button>
           </div>
+
+          <section class="zg-attention-strip" id="zg-attention-strip" hidden aria-label="Threads needing attention"></section>
 
           <div class="zg-inline-new-wrap" id="zg-inline-new-wrap">
             <div class="zg-inline-new-inner">
@@ -675,6 +678,7 @@ export function mountZeroGravity(rootEl, options = {}) {
     shareBtn: rootEl.querySelector('#zg-share-btn'),
     tabs: rootEl.querySelector('#zg-tabs'),
     threadBanner: rootEl.querySelector('#zg-thread-banner'),
+    attentionStrip: rootEl.querySelector('#zg-attention-strip'),
     threadBack: rootEl.querySelector('#zg-thread-back'),
     threadBannerTitle: rootEl.querySelector('#zg-thread-banner-title'),
     threadCopy: rootEl.querySelector('#zg-thread-copy'),
@@ -1155,8 +1159,10 @@ export function mountZeroGravity(rootEl, options = {}) {
   }
 
   function renderTabs() {
+    const unreadCount = state.attention?.counts?.totalUnread || 0;
     const tabs = [
       { id: 'all', label: 'All' },
+      { id: 'updates', label: 'Updates', badge: unreadCount },
       { id: 'image', label: 'Images' },
       { id: 'video', label: 'Video' },
       { id: 'audio', label: 'Audio' },
@@ -1167,9 +1173,135 @@ export function mountZeroGravity(rootEl, options = {}) {
         const active =
           (t.id === 'starred' && state.starredOnly) ||
           (!state.starredOnly && state.type === t.id);
-        return `<button type="button" class="zg-tab ${active ? 'active' : ''}" data-type="${t.id}" role="tab" aria-selected="${active}">${t.label}</button>`;
+        const badgeHtml = t.badge > 0 ? `<span class="zg-tab-badge">${t.badge > 99 ? '99+' : t.badge}</span>` : '';
+        return `<button type="button" class="zg-tab ${active ? 'active' : ''}" data-type="${t.id}" role="tab" aria-selected="${active}">${t.label}${badgeHtml}</button>`;
       })
       .join('');
+  }
+
+  function renderAttentionStrip() {
+    if (!el.attentionStrip) return;
+    const items = state.attention?.items || [];
+    const counts = state.attention?.counts || {};
+    if (items.length === 0 || state.conversationId) {
+      el.attentionStrip.hidden = true;
+      el.attentionStrip.innerHTML = '';
+      return;
+    }
+
+    const pills = [];
+    if (counts.needsInput > 0) {
+      pills.push(`<span class="zg-att-count-pill is-needs-input">${counts.needsInput} waiting</span>`);
+    }
+    if (counts.completed > 0) {
+      pills.push(`<span class="zg-att-count-pill is-completed">${counts.completed} completed</span>`);
+    }
+
+    el.attentionStrip.hidden = false;
+    el.attentionStrip.innerHTML = `
+      <div class="zg-att-header">
+        <span>Needs attention</span>
+        <span class="zg-att-pills">${pills.join('')}</span>
+        <button type="button" class="zg-att-clear" id="zg-att-clear-all">Clear all</button>
+      </div>
+      <div class="zg-att-rail">
+        ${items
+          .map((it) => {
+            const cls = it.statusKind === 'needs_input' ? 'is-needs-input' : 'is-completed';
+            const badgeText = it.statusKind === 'needs_input' ? 'Needs input' : 'Completed';
+            const hasIcon = Boolean(projectIconUrl(it.projectName));
+            return `
+              <div class="zg-att-card ${cls}" role="button" tabindex="0" data-att-open="${escapeHtml(it.rootConversationId)}">
+                <button type="button" class="zg-att-dismiss" data-att-dismiss="${escapeHtml(it.rootConversationId)}" aria-label="Dismiss" title="Dismiss">×</button>
+                <div class="zg-att-card-top">
+                  <span class="zg-avatar ${hasIcon ? 'has-icon' : ''}" style="inline-size:26px;block-size:26px;font-size:0.65rem;background:${avatarColor(it.projectName)}">${renderAvatarInner(it.projectName)}</span>
+                  <div class="zg-att-card-meta">
+                    <div class="zg-att-card-proj">
+                      <span>${escapeHtml(it.projectName)}</span>
+                      <span class="zg-att-card-time">· ${badgeText} · ${formatRelTime(it.updatedAt)}</span>
+                    </div>
+                    <div class="zg-att-card-title">${escapeHtml(it.threadTitle)}</div>
+                  </div>
+                </div>
+                <div class="zg-att-card-summary">${escapeHtml(it.summary)}</div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+
+    el.attentionStrip.querySelector('#zg-att-clear-all')?.addEventListener('click', async () => {
+      try {
+        await apiJson('/api/attention/clear', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ project: state.project, dismiss: false }),
+        });
+        await loadAttention();
+      } catch {
+        showToast('Could not clear attention strip');
+      }
+    });
+
+    el.attentionStrip.querySelectorAll('[data-att-dismiss]').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const convId = btn.dataset.attDismiss;
+        await markThreadAttentionSeen(convId, { dismiss: true });
+      });
+    });
+
+    el.attentionStrip.querySelectorAll('[data-att-open]').forEach((card) => {
+      const open = () => {
+        const convId = card.dataset.attOpen;
+        if (convId) openThreadView(convId);
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+  }
+
+  async function loadAttention() {
+    try {
+      const q = state.project && state.project !== 'all'
+        ? `?project=${encodeURIComponent(state.project)}`
+        : '';
+      const data = await apiJson(`/api/attention${q}`);
+      state.attention = {
+        items: data.items || [],
+        counts: data.counts || { needsInput: 0, completed: 0, running: 0, totalUnread: 0 },
+      };
+      renderTabs();
+      renderAttentionStrip();
+    } catch {
+      // retry quietly
+    }
+  }
+
+  async function markThreadAttentionSeen(convId, { dismiss = false } = {}) {
+    if (!convId) return;
+    try {
+      await apiJson(`/api/conversations/${encodeURIComponent(convId)}/seen`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dismiss }),
+      });
+      if (dismiss) {
+        state.posts = state.posts.filter(
+          (p) => !(p.kind === 'status' && p.rootConversationId === convId),
+        );
+        renderFeed({ append: false });
+      }
+      await loadAttention();
+    } catch {
+      // ignore
+    }
   }
 
   function renderProjectTrigger() {
@@ -1661,17 +1793,65 @@ export function mountZeroGravity(rootEl, options = {}) {
     return tile;
   }
 
+  function renderStatusPost(post, { entering = false } = {}) {
+    const cls = post.statusKind === 'needs_input' ? 'is-needs-input' : 'is-completed';
+    const badgeLabel = post.statusKind === 'needs_input' ? 'Needs input' : 'Completed';
+    const handle = post.statusKind === 'needs_input' ? '@attention' : '@completed';
+    const hasIcon = Boolean(projectIconUrl(post.projectName));
+
+    const article = document.createElement('article');
+    article.className = entering ? 'zg-tweet zg-entering' : 'zg-tweet';
+    article.dataset.postId = post.postId;
+    article.innerHTML = `
+      <button type="button" class="zg-avatar ${hasIcon ? 'has-icon' : ''}" data-filter-project="${escapeHtml(post.projectName)}" style="background:${avatarColor(post.projectName)}" title="Filter by ${escapeHtml(post.projectName)}">
+        ${renderAvatarInner(post.projectName)}
+      </button>
+
+      <div class="zg-tweet-body">
+        <div class="zg-author-row">
+          <button type="button" class="zg-author-name" data-filter-project="${escapeHtml(post.projectName)}">${escapeHtml(post.projectName)}</button>
+          <span class="zg-handle">${handle}</span>
+          <span class="zg-dot-sep">·</span>
+          <time class="zg-time" title="${new Date(post.createdAt).toLocaleString()}">${formatRelTime(post.createdAt)}</time>
+        </div>
+
+        <div class="zg-status-card ${cls}" data-open-thread="${escapeHtml(post.rootConversationId)}" role="button" tabindex="0">
+          <div class="zg-status-head">
+            <span class="zg-status-badge ${cls}">${badgeLabel}</span>
+            ${post.unread ? '<span class="zg-status-unread-dot" title="Unread update"></span>' : ''}
+          </div>
+          <div class="zg-status-title">${escapeHtml(post.threadTitle)}</div>
+          ${post.note ? `<div class="zg-status-summary">${escapeHtml(post.note)}</div>` : ''}
+          <div class="zg-status-actions">
+            <button type="button" class="zg-status-btn" data-open-thread="${escapeHtml(post.rootConversationId)}">Open &amp; reply</button>
+            <button type="button" class="zg-status-btn is-ghost" data-dismiss-status="${escapeHtml(post.rootConversationId)}">Dismiss</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    article.querySelector('[data-dismiss-status]')?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await markThreadAttentionSeen(post.rootConversationId, { dismiss: true });
+    });
+
+    return article;
+  }
+
   function renderFeed({ append = false, newPosts = [] } = {}) {
-    el.content.className = state.view === 'grid' ? 'zg-media-grid' : 'zg-feed';
+    const isGrid = state.view === 'grid' && state.type !== 'updates';
+    el.content.className = isGrid ? 'zg-media-grid' : 'zg-feed';
     if (!append) el.content.innerHTML = '';
 
-    const list = append ? newPosts : state.posts;
+    const list = (append ? newPosts : state.posts).filter((p) =>
+      isGrid ? p.kind !== 'status' : true,
+    );
     if (!append && list.length === 0) {
       el.content.className = 'zg-feed';
       el.content.innerHTML = `
         <div class="zg-empty">
           <h2>Nothing here yet</h2>
-          <p>Switch tabs, pick another project, or let Antigravity generate new media.</p>
+          <p>${state.type === 'updates' ? 'All caught up — completed and waiting threads will appear here.' : 'Switch tabs, pick another project, or let Antigravity generate new media.'}</p>
         </div>
       `;
       el.sentinel.textContent = '';
@@ -1681,9 +1861,13 @@ export function mountZeroGravity(rootEl, options = {}) {
     const frag = document.createDocumentFragment();
     const baseIdx = append ? state.posts.length - newPosts.length : 0;
     list.forEach((post, i) => {
-      frag.appendChild(
-        state.view === 'grid' ? renderGridTile(post, baseIdx + i) : renderTweetPost(post, baseIdx + i),
-      );
+      if (post.kind === 'status') {
+        frag.appendChild(renderStatusPost(post));
+      } else {
+        frag.appendChild(
+          isGrid ? renderGridTile(post, baseIdx + i) : renderTweetPost(post, baseIdx + i),
+        );
+      }
     });
     el.content.appendChild(frag);
     el.sentinel.textContent = state.nextCursor ? 'Loading…' : '';
@@ -1858,7 +2042,10 @@ export function mountZeroGravity(rootEl, options = {}) {
     const convId = state.threadView.conversationId;
     if (!convId || !state.threadView.open) return;
     try {
-      const data = await apiJson(`/api/conversations/${encodeURIComponent(convId)}/thread`);
+      const data = await apiJson(
+        `/api/conversations/${encodeURIComponent(convId)}/thread${initial ? '?markSeen=1' : ''}`,
+      );
+      if (initial) loadAttention();
       const lastMsg = data.messages?.[data.messages.length - 1];
       const sig = `${data.totalMessages}:${data.totalMedia}:${data.isLive}:${data.pendingToolSteps}:${data.canSendMessage}:${lastMsg?.id || ''}:${lastMsg?.text?.length || 0}`;
       if (!initial && sig === state.threadView.signature) return;
@@ -2185,6 +2372,7 @@ export function mountZeroGravity(rootEl, options = {}) {
         state.pendingItems.clear();
         renderPendingBanner();
         renderFeed({ append: false });
+        loadAttention();
       } else {
         const added = data.posts || [];
         state.posts.push(...added);
@@ -3665,6 +3853,7 @@ export function mountZeroGravity(rootEl, options = {}) {
     }
 
     scheduleLoadStats(150);
+    loadAttention();
 
     // Don't disrupt open modals/viewer or active search typing
     if (el.viewer.open || el.optionsDialog.open || el.shareDialog.open) return;
@@ -3683,17 +3872,25 @@ export function mountZeroGravity(rootEl, options = {}) {
       const data = await apiJson(`/api/feed?${buildFeedParams().toString()}`);
       const freshPosts = data.posts || [];
       const existingIds = new Set(state.posts.flatMap((p) => p.items.map((i) => i.id)));
+      const existingStatusIds = new Set(
+        state.posts.filter((p) => p.kind === 'status').map((p) => p.postId),
+      );
       const newItems = [];
+      let hasNewStatus = false;
       for (const p of freshPosts) {
+        if (p.kind === 'status') {
+          if (!existingStatusIds.has(p.postId)) hasNewStatus = true;
+          continue;
+        }
         for (const it of p.items) {
           if (!existingIds.has(it.id)) newItems.push(it);
         }
       }
 
-      if (newItems.length > 0) {
+      if (newItems.length > 0 || (hasNewStatus && atTop)) {
         if (atTop) {
           loadFeed({ reset: true });
-        } else {
+        } else if (newItems.length > 0) {
           for (const it of newItems) {
             state.pendingItems.set(it.id, it);
           }
@@ -3706,6 +3903,13 @@ export function mountZeroGravity(rootEl, options = {}) {
       foregroundSyncInFlight = false;
     }
   }
+
+  // Gently refresh Needs Attention every 15s while visible so non-media completions appear live
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && !state.threadView.open) {
+      loadAttention();
+    }
+  }, 15000);
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') syncOnReturn();
@@ -3809,7 +4013,12 @@ export function mountZeroGravity(rootEl, options = {}) {
 
     es.addEventListener('scan:complete', () => {
       scheduleLoadStats(300);
+      loadAttention();
       if (state.posts.length === 0) loadFeed({ reset: true });
+    });
+
+    es.addEventListener('attention', () => {
+      loadAttention();
     });
 
     es.addEventListener('tunnel:status', () => {

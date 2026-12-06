@@ -13,7 +13,7 @@ import {
 } from './config.mjs';
 import { ConversationMetadataStore } from './metadata.mjs';
 import { probeImageDimensionsSync } from './thumbnails.mjs';
-import { extractPostNote } from './transcript.mjs';
+import { extractPostNote, extractThreadAttentionSummary } from './transcript.mjs';
 
 function makeId(relPath) {
   return crypto.createHash('sha1').update(relPath).digest('hex').slice(0, 16);
@@ -94,6 +94,12 @@ export class MediaIndexer extends EventEmitter {
       CREATE INDEX IF NOT EXISTS idx_comments_media ON comments(media_id, created_at ASC);
       CREATE INDEX IF NOT EXISTS idx_comments_status ON comments(status, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_comments_conv ON comments(root_conversation_id, status, created_at DESC);
+
+      CREATE TABLE IF NOT EXISTS thread_seen (
+        root_conversation_id TEXT PRIMARY KEY,
+        seen_at INTEGER NOT NULL DEFAULT 0,
+        dismissed_at INTEGER NOT NULL DEFAULT 0
+      );
     `);
 
     try {
@@ -159,6 +165,19 @@ export class MediaIndexer extends EventEmitter {
     this.stmtGetComment = this.db.prepare('SELECT * FROM comments WHERE id = ?');
     this.stmtUpdateCommentStatus = this.db.prepare('UPDATE comments SET status = ? WHERE id = ?');
     this.stmtDeleteComment = this.db.prepare('DELETE FROM comments WHERE id = ?');
+    this.stmtGetThreadSeen = this.db.prepare(
+      'SELECT seen_at, dismissed_at FROM thread_seen WHERE root_conversation_id = ?',
+    );
+    this.stmtUpsertThreadSeen = this.db.prepare(`
+      INSERT INTO thread_seen (root_conversation_id, seen_at, dismissed_at)
+      VALUES (@rootConversationId, @seenAt, @dismissedAt)
+      ON CONFLICT(root_conversation_id) DO UPDATE SET
+        seen_at = MAX(thread_seen.seen_at, excluded.seen_at),
+        dismissed_at = MAX(thread_seen.dismissed_at, excluded.dismissed_at)
+    `);
+    this.stmtLatestMediaForRoot = this.db.prepare(
+      'SELECT MAX(mtime_ms) AS m FROM media WHERE root_conversation_id = ? AND hidden = 0',
+    );
 
     this.watcher = null;
     this.debounceTimers = new Map();
@@ -702,6 +721,126 @@ export class MediaIndexer extends EventEmitter {
     }
   }
 
+  markThreadSeen(rootConversationId, { dismiss = false } = {}) {
+    if (!rootConversationId) return false;
+    const now = Date.now();
+    this.stmtUpsertThreadSeen.run({
+      rootConversationId,
+      seenAt: now,
+      dismissedAt: dismiss ? now : 0,
+    });
+    this.emit('attention:updated', { rootConversationId, dismiss });
+    return true;
+  }
+
+  markAllAttentionSeen({ project = 'all', dismiss = false } = {}) {
+    const data = this.getAttentionThreads({ project, limit: 40 });
+    const now = Date.now();
+    for (const item of data.items) {
+      this.stmtUpsertThreadSeen.run({
+        rootConversationId: item.rootConversationId,
+        seenAt: now,
+        dismissedAt: dismiss ? now : 0,
+      });
+    }
+    this.emit('attention:updated', { project, dismiss, cleared: data.items.length });
+    return data.items.length;
+  }
+
+  getAttentionThreads({ project = 'all', limit = 16, maxAgeMs = 3 * 24 * 60 * 60 * 1000 } = {}) {
+    const recent = this.metadata.getRecentRootConversations({ project, maxAgeMs, limit: 40 });
+    const unreadItems = [];
+    const allStatusItems = [];
+    let needsInputCount = 0;
+    let completedCount = 0;
+    let runningCount = 0;
+
+    for (const meta of recent) {
+      const convId = meta.rootConversationId;
+      const summaryInfo = extractThreadAttentionSummary(convId, meta.threadTitle, meta.threadPreview);
+      const updatedAt = Math.max(summaryInfo.lastTurnTs || 0, meta.lastModMs || 0);
+      if (!updatedAt) continue;
+
+      if (meta.isLive) {
+        runningCount += 1;
+        continue;
+      }
+
+      // Only surface threads where the assistant finished a turn (or has a meaningful summary)
+      if (summaryInfo.lastRole && summaryInfo.lastRole !== 'assistant') continue;
+      if (!summaryInfo.summary) continue;
+
+      const seenRow = this.stmtGetThreadSeen.get(convId);
+      const seenAt = Number(seenRow?.seen_at || 0);
+      const dismissedAt = Number(seenRow?.dismissed_at || 0);
+      const unread = updatedAt > Math.max(seenAt, dismissedAt) + 2000;
+      const dismissed = dismissedAt >= updatedAt - 2000;
+
+      const statusKind = summaryInfo.needsInput ? 'needs_input' : 'completed';
+      const latestMediaMs = Number(this.stmtLatestMediaForRoot.get(convId)?.m || 0);
+      const hasRecentMedia = latestMediaMs > 0 && latestMediaMs >= updatedAt - 120000;
+
+      const entry = {
+        rootConversationId: convId,
+        projectName: meta.projectName,
+        threadTitle: meta.threadTitle,
+        summary: summaryInfo.summary,
+        statusKind,
+        updatedAt,
+        unread,
+        dismissed,
+        hasRecentMedia,
+        turnCount: summaryInfo.turnCount,
+      };
+
+      if (!dismissed) allStatusItems.push(entry);
+      if (unread) {
+        if (statusKind === 'needs_input') needsInputCount += 1;
+        else completedCount += 1;
+        unreadItems.push(entry);
+      }
+    }
+
+    unreadItems.sort((a, b) => {
+      if (a.statusKind !== b.statusKind) return a.statusKind === 'needs_input' ? -1 : 1;
+      return b.updatedAt - a.updatedAt;
+    });
+    allStatusItems.sort((a, b) => b.updatedAt - a.updatedAt);
+
+    return {
+      items: unreadItems.slice(0, limit),
+      allStatusItems,
+      counts: {
+        needsInput: needsInputCount,
+        completed: completedCount,
+        running: runningCount,
+        totalUnread: unreadItems.length,
+      },
+    };
+  }
+
+  makeStatusPost(att) {
+    return {
+      postId: `status_${att.rootConversationId}_${att.updatedAt}`,
+      kind: 'status',
+      statusKind: att.statusKind,
+      unread: att.unread,
+      projectName: att.projectName,
+      conversationId: att.rootConversationId,
+      rootConversationId: att.rootConversationId,
+      threadTitle: att.threadTitle,
+      threadPreview: att.summary,
+      note: att.summary,
+      subagentLabel: '',
+      isLive: false,
+      folderLabel: att.statusKind === 'needs_input' ? 'Needs input' : 'Completed',
+      sourceBucket: 'updates',
+      mediaType: 'status',
+      createdAt: att.updatedAt,
+      items: [],
+    };
+  }
+
   queryFeed({
     project = '',
     type = 'all',
@@ -714,6 +853,28 @@ export class MediaIndexer extends EventEmitter {
     limit = 24,
   } = {}) {
     const safeLimit = Math.min(Math.max(Number(limit) || 24, 1), 100);
+
+    // Dedicated "Updates" tab: return recent completed / needs-input status cards
+    if (type === 'updates') {
+      const att = this.getAttentionThreads({
+        project: project || 'all',
+        limit: safeLimit,
+        maxAgeMs: 7 * 24 * 60 * 60 * 1000,
+      });
+      const q = search && search.trim() ? search.trim().toLowerCase() : '';
+      const filtered = att.allStatusItems.filter((it) => {
+        if (!q) return true;
+        return (
+          it.threadTitle.toLowerCase().includes(q) ||
+          it.summary.toLowerCase().includes(q) ||
+          it.projectName.toLowerCase().includes(q)
+        );
+      });
+      return {
+        posts: filtered.slice(0, safeLimit).map((it) => this.makeStatusPost(it)),
+        nextCursor: null,
+      };
+    }
     const clauses = ['hidden = 0'];
     const params = [];
 
@@ -836,6 +997,39 @@ export class MediaIndexer extends EventEmitter {
     // Enrich each returned post with a concise contextual note from its conversation transcript
     for (const post of posts) {
       post.note = extractPostNote(post.rootConversationId, post.items, post.threadTitle, post.threadPreview);
+    }
+
+    // Interleave non-media completed / needs-input status cards chronologically in the main feed
+    if (type === 'all' && !starred && !conversationId) {
+      const att = this.getAttentionThreads({
+        project: project || 'all',
+        limit: 20,
+        maxAgeMs: 48 * 60 * 60 * 1000,
+      });
+      const cursorMs = cursor ? Number(String(cursor).split(':')[0]) : Infinity;
+      const oldestMediaMs = posts.length > 0 ? posts[posts.length - 1].createdAt : 0;
+      const q = search && search.trim() ? search.trim().toLowerCase() : '';
+      const statusCards = att.allStatusItems
+        .filter((it) => {
+          if (it.hasRecentMedia) return false;
+          if (Number.isFinite(cursorMs) && it.updatedAt >= cursorMs) return false;
+          if (oldestMediaMs > 0 && hasMore && it.updatedAt < oldestMediaMs) return false;
+          if (q) {
+            return (
+              it.threadTitle.toLowerCase().includes(q) ||
+              it.summary.toLowerCase().includes(q) ||
+              it.projectName.toLowerCase().includes(q)
+            );
+          }
+          return true;
+        })
+        .slice(0, 8)
+        .map((it) => this.makeStatusPost(it));
+
+      if (statusCards.length > 0) {
+        posts.push(...statusCards);
+        posts.sort((a, b) => b.createdAt - a.createdAt);
+      }
     }
 
     return {
