@@ -519,6 +519,7 @@ export class ZeroGravityServer {
         search: url.searchParams.get('search') || '',
         conversationId: url.searchParams.get('conversationId') || '',
         grouped: url.searchParams.get('grouped') !== '0' && url.searchParams.get('grouped') !== 'false',
+        includeStatus: url.searchParams.get('includeStatus') === '1',
         cursor: url.searchParams.get('cursor') || '',
         limit: Number(url.searchParams.get('limit') || 24),
       });

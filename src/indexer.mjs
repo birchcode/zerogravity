@@ -849,6 +849,7 @@ export class MediaIndexer extends EventEmitter {
     search = '',
     conversationId = '',
     grouped = true,
+    includeStatus = false,
     cursor = '',
     limit = 24,
   } = {}) {
@@ -1000,7 +1001,7 @@ export class MediaIndexer extends EventEmitter {
     }
 
     // Interleave non-media completed / needs-input status cards chronologically in the main feed
-    if (type === 'all' && !starred && !conversationId) {
+    if (includeStatus && type === 'all' && !starred && !conversationId) {
       const att = this.getAttentionThreads({
         project: project || 'all',
         limit: 20,

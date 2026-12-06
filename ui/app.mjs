@@ -1699,7 +1699,8 @@ export function mountZeroGravity(rootEl, options = {}) {
   }
 
   function renderTweetPost(post, postIndex, { entering = false } = {}) {
-    const head = post.items[0];
+    const head = post.items?.[0];
+    if (!head) return document.createDocumentFragment();
     const isAboveFold = postIndex < 2;
     const handle = formatHandle(post.projectName, post.folderLabel);
     const totalComments = post.items.reduce((sum, it) => sum + (it.commentCount || 0), 0);
@@ -1882,6 +1883,7 @@ export function mountZeroGravity(rootEl, options = {}) {
     else if (state.type !== 'all') params.set('type', state.type);
     if (state.search.trim()) params.set('search', state.search.trim());
     params.set('grouped', state.view === 'feed' ? '1' : '0');
+    if (state.view === 'feed' && state.type === 'all') params.set('includeStatus', '1');
     params.set('limit', state.view === 'grid' ? '36' : '18');
     if (cursor) params.set('cursor', cursor);
     return params;
