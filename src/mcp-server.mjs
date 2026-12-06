@@ -347,7 +347,8 @@ async function main() {
       const allowed =
         cleanPath.startsWith('/thumb/') ||
         cleanPath.startsWith('/media/') ||
-        cleanPath.startsWith('/api/project-icon/');
+        cleanPath.startsWith('/api/project-icon/') ||
+        cleanPath.startsWith('/api/uploads/');
       if (!allowed || cleanPath.includes('..')) {
         return {
           content: [{ type: 'text', text: 'Invalid asset path' }],

@@ -51,6 +51,8 @@ const ICONS = {
   chevRight: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
   close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
   arrowUp: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
+  paperclip: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
+  file: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
 };
 
 const AVATAR_COLORS = ['#1A73E8', '#188038', '#D93025', '#E37400', '#8430CE', '#007B83'];
@@ -187,11 +189,25 @@ function avatarInitials(name) {
   return clean.slice(0, 2).toUpperCase() || 'ZG';
 }
 
-function formatCommentForAntigravity(item, commentText, videoTimeSec) {
+function formatAttachmentsForAntigravity(attachments) {
+  if (!Array.isArray(attachments) || attachments.length === 0) return '';
+  return attachments
+    .map((a) => {
+      const label = a.isImage ? 'Attached image' : 'Attached file';
+      return `${label}: [${a.filename}](file://${a.absPath})`;
+    })
+    .join('\n');
+}
+
+function formatCommentForAntigravity(item, commentText, videoTimeSec, attachments = []) {
   const tsPart = videoTimeSec !== null && videoTimeSec !== undefined
     ? ` at ${formatDuration(videoTimeSec)}`
     : '';
-  return `Feedback on [${item.filename}](file://${item.absPath})${tsPart}:\n${commentText}`;
+  const attBlock = formatAttachmentsForAntigravity(attachments);
+  const parts = [`Feedback on [${item.filename}](file://${item.absPath})${tsPart}:`];
+  if (commentText) parts.push(commentText);
+  if (attBlock) parts.push(attBlock);
+  return parts.join('\n');
 }
 
 function installDialogFallback(dialog) {
@@ -362,6 +378,7 @@ export function mountZeroGravity(rootEl, options = {}) {
       signature: '',
       optimistic: [],
       attachedMedia: null,
+      draftAttachments: [],
       sending: false,
       pollTimer: null,
       inlinePosts: new Map(),
@@ -373,6 +390,7 @@ export function mountZeroGravity(rootEl, options = {}) {
       panel: 'closed', // 'closed' | 'info' | 'comments'
       zoomed: false,
       comments: [],
+      draftAttachments: [],
       rateIdx: 0,
       showRemaining: true,
       muted: false,
@@ -491,8 +509,11 @@ export function mountZeroGravity(rootEl, options = {}) {
               <span id="zg-tv-attach-label"></span>
               <button type="button" id="zg-tv-attach-clear" aria-label="Remove attachment">${ICONS.close}</button>
             </div>
+            <div class="zg-attach-strip" id="zg-tv-attachments" hidden></div>
             <div class="zg-composer-box">
-              <textarea class="zg-composer-input" id="zg-tv-input" rows="1" placeholder="Message this thread…"></textarea>
+              <button type="button" class="zg-attach-btn" id="zg-tv-attach-btn" aria-label="Attach image or file" title="Attach image or file">${ICONS.paperclip}</button>
+              <input type="file" id="zg-tv-file" multiple hidden>
+              <textarea class="zg-composer-input" id="zg-tv-input" rows="1" placeholder="Message this thread… (paste or drop images/files)"></textarea>
               <button type="submit" class="zg-send-btn" id="zg-tv-send" aria-label="Send message">${ICONS.arrowUp}</button>
             </div>
           </form>
@@ -637,6 +658,9 @@ export function mountZeroGravity(rootEl, options = {}) {
     tvAttach: rootEl.querySelector('#zg-tv-attach'),
     tvAttachLabel: rootEl.querySelector('#zg-tv-attach-label'),
     tvAttachClear: rootEl.querySelector('#zg-tv-attach-clear'),
+    tvAttachments: rootEl.querySelector('#zg-tv-attachments'),
+    tvAttachBtn: rootEl.querySelector('#zg-tv-attach-btn'),
+    tvFile: rootEl.querySelector('#zg-tv-file'),
     tvInput: rootEl.querySelector('#zg-tv-input'),
     tvSend: rootEl.querySelector('#zg-tv-send'),
     headerRow: rootEl.querySelector('#zg-header-row'),
@@ -1876,6 +1900,8 @@ export function mountZeroGravity(rootEl, options = {}) {
     state.threadView.open = false;
     state.threadView.conversationId = '';
     state.threadView.attachedMedia = null;
+    state.threadView.draftAttachments = [];
+    renderThreadDraftAttachments();
     clearInterval(state.threadView.pollTimer);
     state.threadView.pollTimer = null;
 
@@ -1892,11 +1918,112 @@ export function mountZeroGravity(rootEl, options = {}) {
     }
   }
 
-  async function sendDirectToConversation(convId, text, { mediaId = '', rawNote = '', videoTimeSec = null } = {}) {
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Could not read file'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function extractClipboardFiles(clipboardData) {
+    if (!clipboardData) return [];
+    const files = [];
+    const seen = new Set();
+    const pushFile = (f) => {
+      if (!f || !f.size) return;
+      const key = `${f.name}|${f.size}|${f.type}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      files.push(f);
+    };
+    if (clipboardData.items) {
+      for (const item of clipboardData.items) {
+        if (item.kind === 'file') {
+          const f = item.getAsFile();
+          if (f) pushFile(f);
+        }
+      }
+    }
+    if (clipboardData.files) {
+      for (const f of clipboardData.files) pushFile(f);
+    }
+    return files;
+  }
+
+  async function uploadAttachmentFile(file, conversationId = '') {
+    if (!file) return null;
+    if (file.size > 20 * 1024 * 1024) {
+      showToast(`${file.name || 'File'} exceeds 20 MB limit`);
+      return null;
+    }
+    const dataBase64 = await readFileAsBase64(file);
+    const mime = file.type || 'application/octet-stream';
+    const filename = file.name || (mime.startsWith('image/') ? `pasted.${mime.split('/')[1] || 'png'}` : 'attachment');
+    const res = await apiJson('/api/uploads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ conversationId, filename, mime, dataBase64 }),
+    });
+    return {
+      filename: res.filename,
+      mime: res.mime,
+      sizeBytes: res.sizeBytes,
+      absPath: res.absPath,
+      url: res.url,
+      isImage: Boolean(res.isImage),
+      previewUrl: res.isImage ? URL.createObjectURL(file) : '',
+    };
+  }
+
+  function renderAttachmentStrip(stripEl, list, onRemove) {
+    if (!stripEl) return;
+    if (!list || list.length === 0) {
+      stripEl.hidden = true;
+      stripEl.innerHTML = '';
+      return;
+    }
+    stripEl.hidden = false;
+    stripEl.innerHTML = list
+      .map((a, idx) =>
+        a.isImage
+          ? `<div class="zg-attach-item is-image" title="${escapeHtml(a.filename)}">
+              <img src="${escapeHtml(a.previewUrl || urlFor(a.url))}" alt="${escapeHtml(a.filename)}">
+              <button type="button" class="zg-attach-remove" data-att-idx="${idx}" aria-label="Remove attachment">×</button>
+            </div>`
+          : `<div class="zg-attach-item is-file" title="${escapeHtml(a.filename)}">
+              ${ICONS.file}
+              <span class="zg-attach-file-name">${escapeHtml(a.filename)}</span>
+              <button type="button" class="zg-attach-remove" data-att-idx="${idx}" aria-label="Remove attachment">×</button>
+            </div>`,
+      )
+      .join('');
+    stripEl.querySelectorAll('[data-att-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.attIdx);
+        onRemove(idx);
+      });
+    });
+  }
+
+  function renderThreadDraftAttachments() {
+    renderAttachmentStrip(el.tvAttachments, state.threadView.draftAttachments, (idx) => {
+      const [removed] = state.threadView.draftAttachments.splice(idx, 1);
+      if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+      renderThreadDraftAttachments();
+    });
+  }
+
+  async function sendDirectToConversation(
+    convId,
+    text,
+    { mediaId = '', rawNote = '', videoTimeSec = null, attachments = [] } = {},
+  ) {
     return apiJson(`/api/conversations/${encodeURIComponent(convId)}/message`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, mediaId, rawNote, videoTimeSec }),
+      body: JSON.stringify({ text, mediaId, rawNote, videoTimeSec, attachments }),
     });
   }
 
@@ -2273,6 +2400,16 @@ export function mountZeroGravity(rootEl, options = {}) {
                   : '';
               const statusLabel =
                 c.status === 'resolved' ? 'Resolved' : c.status === 'sent' ? 'Sent' : '';
+              const attHtml =
+                Array.isArray(c.attachments) && c.attachments.length > 0
+                  ? `<div class="zg-comment-attachments">${c.attachments
+                      .map((a) =>
+                        a.isImage && a.url
+                          ? `<a class="zg-comment-att-img" href="${escapeHtml(urlFor(a.url))}" target="_blank" rel="noopener" title="${escapeHtml(a.filename)}"><img ${imgSrcAttr(a.url)} alt="${escapeHtml(a.filename)}" loading="lazy"></a>`
+                          : `<a class="zg-comment-att-file" href="${escapeHtml(a.url ? urlFor(a.url) : '#')}" target="_blank" rel="noopener" title="${escapeHtml(a.filename)}">${ICONS.file}<span>${escapeHtml(a.filename)}</span></a>`,
+                      )
+                      .join('')}</div>`
+                  : '';
               return `
                 <div class="zg-comment-card ${c.status === 'resolved' ? 'resolved' : ''}" data-comment-id="${c.id}">
                   <div class="zg-comment-meta">
@@ -2280,7 +2417,8 @@ export function mountZeroGravity(rootEl, options = {}) {
                     <span>${formatRelTime(c.createdAt)}</span>
                     ${statusLabel ? `<span class="zg-comment-status">${statusLabel}</span>` : ''}
                   </div>
-                  <div class="zg-comment-body">${escapeHtml(c.body)}</div>
+                  ${c.body ? `<div class="zg-comment-body">${escapeHtml(c.body)}</div>` : ''}
+                  ${attHtml}
                   <div class="zg-comment-foot">
                     ${
                       hostBridge?.canSendToThread
@@ -2301,8 +2439,11 @@ export function mountZeroGravity(rootEl, options = {}) {
     el.drawerContent.innerHTML = `
       <div class="zg-comments-list" id="zg-comments-list">${listHtml}</div>
       <form class="zg-comment-composer" id="zg-comment-form">
-        <textarea class="zg-comment-textarea" id="zg-comment-input" placeholder="Comment on ${escapeHtml(item.filename)}…" required></textarea>
+        <div class="zg-attach-strip" id="zg-comment-attachments" hidden></div>
+        <textarea class="zg-comment-textarea" id="zg-comment-input" placeholder="Comment on ${escapeHtml(item.filename)}… (paste or drop images/files)"></textarea>
         <div class="zg-composer-bar">
+          <button type="button" class="zg-attach-btn" id="zg-comment-attach-btn" aria-label="Attach image or file" title="Attach image or file">${ICONS.paperclip}</button>
+          <input type="file" id="zg-comment-file" multiple hidden>
           ${
             isVideo
               ? `<button type="button" class="zg-comment-ts" id="zg-comment-ts-chip" title="Toggle timestamp attachment">${state.viewer.attachTimestamp ? `@ ${formatDuration(curTime)}` : 'No timestamp'}</button>`
@@ -2323,6 +2464,69 @@ export function mountZeroGravity(rootEl, options = {}) {
     const listEl = el.drawerContent.querySelector('#zg-comments-list');
     const formEl = el.drawerContent.querySelector('#zg-comment-form');
     const inputEl = el.drawerContent.querySelector('#zg-comment-input');
+    const attStripEl = el.drawerContent.querySelector('#zg-comment-attachments');
+    const attBtnEl = el.drawerContent.querySelector('#zg-comment-attach-btn');
+    const fileInputEl = el.drawerContent.querySelector('#zg-comment-file');
+
+    if (mcpTransport) hydrateRpcImages(listEl);
+
+    const refreshCommentAttachments = () => {
+      renderAttachmentStrip(attStripEl, state.viewer.draftAttachments, (idx) => {
+        const [removed] = state.viewer.draftAttachments.splice(idx, 1);
+        if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+        refreshCommentAttachments();
+      });
+    };
+    refreshCommentAttachments();
+
+    async function addCommentFiles(fileList) {
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (!files.length) return;
+      for (const f of files) {
+        try {
+          const uploaded = await uploadAttachmentFile(f, item.rootConversationId);
+          if (uploaded) {
+            state.viewer.draftAttachments.push(uploaded);
+            refreshCommentAttachments();
+          }
+        } catch (err) {
+          showToast(err?.message || `Could not attach ${f.name || 'file'}`);
+        }
+      }
+    }
+
+    attBtnEl?.addEventListener('click', () => fileInputEl?.click());
+    fileInputEl?.addEventListener('change', async () => {
+      await addCommentFiles(fileInputEl.files);
+      fileInputEl.value = '';
+      inputEl?.focus();
+    });
+
+    inputEl?.addEventListener('paste', async (e) => {
+      const files = extractClipboardFiles(e.clipboardData);
+      if (files.length === 0) return;
+      const plainText = e.clipboardData?.getData('text/plain') || '';
+      if (!plainText.trim()) e.preventDefault();
+      await addCommentFiles(files);
+    });
+
+    formEl?.addEventListener('dragover', (e) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+        formEl.classList.add('zg-drop-active');
+      }
+    });
+    formEl?.addEventListener('dragleave', (e) => {
+      if (!formEl.contains(e.relatedTarget)) formEl.classList.remove('zg-drop-active');
+    });
+    formEl?.addEventListener('drop', async (e) => {
+      formEl.classList.remove('zg-drop-active');
+      if (e.dataTransfer?.files?.length) {
+        e.preventDefault();
+        await addCommentFiles(e.dataTransfer.files);
+        inputEl?.focus();
+      }
+    });
 
     el.drawerContent.querySelector('#zg-comment-ts-chip')?.addEventListener('click', (e) => {
       state.viewer.attachTimestamp = !state.viewer.attachTimestamp;
@@ -2334,7 +2538,8 @@ export function mountZeroGravity(rootEl, options = {}) {
     async function submitComment({ sendToThread = false } = {}) {
       if (commentSubmitting) return;
       const text = inputEl.value.trim();
-      if (!text) return;
+      const attachments = state.viewer.draftAttachments.map(({ previewUrl, ...rest }) => rest);
+      if (!text && attachments.length === 0) return;
       commentSubmitting = true;
       const videoTimeSec =
         isVideo && state.viewer.attachTimestamp && activeViewerVideo
@@ -2342,13 +2547,18 @@ export function mountZeroGravity(rootEl, options = {}) {
           : null;
 
       try {
-        const formatted = formatCommentForAntigravity(item, text, videoTimeSec);
+        const formatted = formatCommentForAntigravity(item, text, videoTimeSec, attachments);
         if (sendToThread && state.agentApiAvailable) {
           await sendDirectToConversation(item.rootConversationId, formatted, {
             mediaId: item.id,
             rawNote: text,
             videoTimeSec,
+            attachments,
           });
+          for (const a of state.viewer.draftAttachments) {
+            if (a.previewUrl) URL.revokeObjectURL(a.previewUrl);
+          }
+          state.viewer.draftAttachments = [];
           await loadViewerComments(item);
           showToast('Sent to Antigravity thread');
           return;
@@ -2360,9 +2570,14 @@ export function mountZeroGravity(rootEl, options = {}) {
           body: JSON.stringify({
             body: text,
             videoTimeSec,
+            attachments,
             status: sendToThread ? 'sent' : 'open',
           }),
         });
+        for (const a of state.viewer.draftAttachments) {
+          if (a.previewUrl) URL.revokeObjectURL(a.previewUrl);
+        }
+        state.viewer.draftAttachments = [];
         state.viewer.comments.push(res.comment);
         item.commentCount = state.viewer.comments.length;
         updateItemCommentCountInDom(item.id, item.commentCount, true);
@@ -2409,7 +2624,9 @@ export function mountZeroGravity(rootEl, options = {}) {
       if (sendBtn && hostBridge?.canSendToThread) {
         const c = state.viewer.comments.find((x) => x.id === sendBtn.dataset.sendComment);
         if (!c) return;
-        await hostBridge.sendToThread(formatCommentForAntigravity(item, c.body, c.videoTimeSec));
+        await hostBridge.sendToThread(
+          formatCommentForAntigravity(item, c.body, c.videoTimeSec, c.attachments || []),
+        );
         await apiJson(`/api/comments/${c.id}/sent`, { method: 'POST' });
         c.status = 'sent';
         renderCommentsDrawer();
@@ -2420,7 +2637,7 @@ export function mountZeroGravity(rootEl, options = {}) {
       if (copyBtn) {
         const c = state.viewer.comments.find((x) => x.id === copyBtn.dataset.copyComment);
         if (!c) return;
-        const formatted = formatCommentForAntigravity(item, c.body, c.videoTimeSec);
+        const formatted = formatCommentForAntigravity(item, c.body, c.videoTimeSec, c.attachments || []);
         await copyTextSmart(formatted, 'Copied for Antigravity thread');
         return;
       }
@@ -2929,6 +3146,10 @@ export function mountZeroGravity(rootEl, options = {}) {
   el.viewer.addEventListener('close', () => {
     for (const m of el.viewerCanvas.querySelectorAll('video, audio')) m.pause();
     activeViewerVideo = null;
+    for (const a of state.viewer.draftAttachments) {
+      if (a.previewUrl) URL.revokeObjectURL(a.previewUrl);
+    }
+    state.viewer.draftAttachments = [];
     // Resume muted autoplay on whichever timeline videos are still in the viewport
     if (!prefersReducedMotion) {
       for (const v of visibleVideos) {
@@ -3209,7 +3430,54 @@ export function mountZeroGravity(rootEl, options = {}) {
   el.vAuthor.addEventListener('click', openViewerItemThread);
   el.viewerCaption.addEventListener('click', openViewerItemThread);
 
-  // Auto-size thread composer textarea
+  // Auto-size thread composer textarea + file/paste/drop attachments
+  async function addThreadFiles(fileList) {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (!files.length) return;
+    for (const f of files) {
+      try {
+        const uploaded = await uploadAttachmentFile(f, state.threadView.conversationId);
+        if (uploaded) {
+          state.threadView.draftAttachments.push(uploaded);
+          renderThreadDraftAttachments();
+        }
+      } catch (err) {
+        showToast(err?.message || `Could not attach ${f.name || 'file'}`);
+      }
+    }
+  }
+
+  el.tvAttachBtn?.addEventListener('click', () => el.tvFile?.click());
+  el.tvFile?.addEventListener('change', async () => {
+    await addThreadFiles(el.tvFile.files);
+    el.tvFile.value = '';
+    el.tvInput?.focus();
+  });
+  el.tvInput.addEventListener('paste', async (e) => {
+    const files = extractClipboardFiles(e.clipboardData);
+    if (files.length === 0) return;
+    const plainText = e.clipboardData?.getData('text/plain') || '';
+    if (!plainText.trim()) e.preventDefault();
+    await addThreadFiles(files);
+  });
+  el.tvForm.addEventListener('dragover', (e) => {
+    if (e.dataTransfer?.types?.includes('Files')) {
+      e.preventDefault();
+      el.tvForm.classList.add('zg-drop-active');
+    }
+  });
+  el.tvForm.addEventListener('dragleave', (e) => {
+    if (!el.tvForm.contains(e.relatedTarget)) el.tvForm.classList.remove('zg-drop-active');
+  });
+  el.tvForm.addEventListener('drop', async (e) => {
+    el.tvForm.classList.remove('zg-drop-active');
+    if (e.dataTransfer?.files?.length) {
+      e.preventDefault();
+      await addThreadFiles(e.dataTransfer.files);
+      el.tvInput?.focus();
+    }
+  });
+
   el.tvInput.addEventListener('input', () => {
     el.tvInput.style.blockSize = 'auto';
     el.tvInput.style.blockSize = `${Math.min(140, el.tvInput.scrollHeight)}px`;
@@ -3226,12 +3494,14 @@ export function mountZeroGravity(rootEl, options = {}) {
     if (state.threadView.sending) return;
     const rawText = el.tvInput.value.trim();
     const convId = state.threadView.conversationId;
-    if (!rawText || !convId) return;
+    const attachments = state.threadView.draftAttachments.map(({ previewUrl, ...rest }) => rest);
+    if ((!rawText && attachments.length === 0) || !convId) return;
 
     const attached = state.threadView.attachedMedia;
+    const attBlock = formatAttachmentsForAntigravity(attachments);
     const payloadText = attached
-      ? formatCommentForAntigravity(attached, rawText, null)
-      : rawText;
+      ? formatCommentForAntigravity(attached, rawText, null, attachments)
+      : [rawText, attBlock].filter(Boolean).join('\n');
 
     // If direct sidecar sending isn't enabled yet, fall back cleanly
     if (!state.agentApiAvailable && !hostBridge?.canSendToThread) {
@@ -3247,7 +3517,12 @@ export function mountZeroGravity(rootEl, options = {}) {
     el.tvInput.value = '';
     el.tvInput.style.blockSize = 'auto';
     state.threadView.attachedMedia = null;
+    for (const a of state.threadView.draftAttachments) {
+      if (a.previewUrl) URL.revokeObjectURL(a.previewUrl);
+    }
+    state.threadView.draftAttachments = [];
     renderThreadAttachChip();
+    renderThreadDraftAttachments();
 
     state.threadView.optimistic.push({
       id: `opt-${Date.now()}`,
@@ -3263,6 +3538,7 @@ export function mountZeroGravity(rootEl, options = {}) {
         await sendDirectToConversation(convId, payloadText, {
           mediaId: attached?.id || '',
           rawNote: rawText,
+          attachments,
         });
       } else if (hostBridge?.canSendToThread) {
         await hostBridge.sendToThread(payloadText);

@@ -87,13 +87,20 @@ export class MediaIndexer extends EventEmitter {
         pin_x REAL,
         pin_y REAL,
         status TEXT NOT NULL DEFAULT 'open',
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL,
+        attachments_json TEXT NOT NULL DEFAULT '[]'
       );
 
       CREATE INDEX IF NOT EXISTS idx_comments_media ON comments(media_id, created_at ASC);
       CREATE INDEX IF NOT EXISTS idx_comments_status ON comments(status, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_comments_conv ON comments(root_conversation_id, status, created_at DESC);
     `);
+
+    try {
+      this.db.exec("ALTER TABLE comments ADD COLUMN attachments_json TEXT NOT NULL DEFAULT '[]'");
+    } catch {
+      // Column already exists
+    }
 
     this.stmtUpsert = this.db.prepare(`
       INSERT INTO media (
@@ -143,10 +150,10 @@ export class MediaIndexer extends EventEmitter {
     this.stmtInsertComment = this.db.prepare(`
       INSERT INTO comments (
         id, media_id, conversation_id, root_conversation_id, project_name,
-        body, video_time_sec, pin_x, pin_y, status, created_at
+        body, video_time_sec, pin_x, pin_y, status, created_at, attachments_json
       ) VALUES (
         @id, @mediaId, @conversationId, @rootConversationId, @projectName,
-        @body, @videoTimeSec, @pinX, @pinY, @status, @createdAt
+        @body, @videoTimeSec, @pinX, @pinY, @status, @createdAt, @attachmentsJson
       )
     `);
     this.stmtGetComment = this.db.prepare('SELECT * FROM comments WHERE id = ?');
@@ -192,6 +199,15 @@ export class MediaIndexer extends EventEmitter {
 
   commentRowToObj(row) {
     if (!row) return null;
+    let attachments = [];
+    if (row.attachments_json) {
+      try {
+        const parsed = JSON.parse(row.attachments_json);
+        if (Array.isArray(parsed)) attachments = parsed;
+      } catch {
+        // ignore malformed json
+      }
+    }
     return {
       id: row.id,
       mediaId: row.media_id,
@@ -204,6 +220,7 @@ export class MediaIndexer extends EventEmitter {
       pinY: row.pin_y ?? null,
       status: row.status,
       createdAt: row.created_at,
+      attachments,
     };
   }
 
@@ -211,11 +228,27 @@ export class MediaIndexer extends EventEmitter {
     return this.stmtListCommentsByMedia.all(mediaId).map((r) => this.commentRowToObj(r));
   }
 
-  addComment(mediaId, { body, videoTimeSec = null, pinX = null, pinY = null, status = 'open' } = {}) {
+  addComment(
+    mediaId,
+    { body, videoTimeSec = null, pinX = null, pinY = null, status = 'open', attachments = [] } = {},
+  ) {
     const item = this.getById(mediaId);
     if (!item) return null;
     const text = String(body || '').trim();
-    if (!text) return null;
+    const cleanAttachments = Array.isArray(attachments)
+      ? attachments
+          .filter((a) => a && typeof a.absPath === 'string' && a.absPath.trim())
+          .slice(0, 10)
+          .map((a) => ({
+            filename: String(a.filename || path.basename(a.absPath)).slice(0, 200),
+            mime: String(a.mime || 'application/octet-stream').slice(0, 120),
+            sizeBytes: Number(a.sizeBytes) || 0,
+            absPath: String(a.absPath),
+            url: typeof a.url === 'string' ? a.url : '',
+            isImage: Boolean(a.isImage || String(a.mime || '').startsWith('image/')),
+          }))
+      : [];
+    if (!text && cleanAttachments.length === 0) return null;
     const id = crypto.randomBytes(8).toString('hex');
     const rec = {
       id,
@@ -229,6 +262,7 @@ export class MediaIndexer extends EventEmitter {
       pinY: Number.isFinite(Number(pinY)) && pinY !== null ? Number(pinY) : null,
       status: ['open', 'sent', 'resolved'].includes(status) ? status : 'open',
       createdAt: Date.now(),
+      attachmentsJson: JSON.stringify(cleanAttachments),
     };
     this.stmtInsertComment.run(rec);
     const created = this.commentRowToObj(this.stmtGetComment.get(id));

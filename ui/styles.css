@@ -1716,6 +1716,141 @@ dialog.zg-viewer[data-panel="comments"] .zg-viewer-drawer {
   flex-wrap: wrap;
 }
 
+.zg-attach-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  color: var(--zg-text-2);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.zg-attach-btn:hover {
+  background: var(--zg-surface-2);
+  color: var(--zg-text);
+  border-color: var(--zg-accent);
+}
+
+.zg-attach-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.zg-attach-strip[hidden] {
+  display: none;
+}
+
+.zg-attach-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface);
+  border-radius: 10px;
+  overflow: hidden;
+  max-inline-size: 200px;
+}
+
+.zg-attach-item.is-image {
+  inline-size: 56px;
+  block-size: 56px;
+}
+
+.zg-attach-item.is-image img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zg-attach-item.is-file {
+  padding: 0.35rem 1.55rem 0.35rem 0.5rem;
+  font-size: 0.74rem;
+  color: var(--zg-text);
+}
+
+.zg-attach-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zg-attach-remove {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.zg-attach-remove:hover {
+  background: #d93025;
+}
+
+.zg-drop-active {
+  outline: 2px dashed var(--zg-accent);
+  outline-offset: -3px;
+  background: color-mix(in srgb, var(--zg-accent) 8%, var(--zg-bg));
+}
+
+.zg-comment-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.zg-comment-att-img {
+  display: block;
+  inline-size: 76px;
+  block-size: 76px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--zg-border);
+}
+
+.zg-comment-att-img img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zg-comment-att-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid var(--zg-border);
+  background: var(--zg-surface-2);
+  color: var(--zg-text);
+  font-size: 0.74rem;
+  text-decoration: none;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 760px) {
   .zg-viewer-arrow {
     inline-size: 38px;

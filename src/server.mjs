@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -6,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 import { getAgentApiStatus, sendMessageToConversation } from './agent-bridge.mjs';
 import { AccessGuard, renderLockScreenHtml } from './auth.mjs';
-import { DEFAULT_HOST, DEFAULT_PORT, getLocalIps } from './config.mjs';
+import { BRAIN_DIR, DATA_DIR, DEFAULT_HOST, DEFAULT_PORT, getLocalIps } from './config.mjs';
 import { MediaIndexer } from './indexer.mjs';
 import {
   copyImageToSystemClipboard,
@@ -447,8 +448,9 @@ export class ZeroGravityServer {
         // Optionally also log as a sent comment when tied to a specific media item
         if (body?.mediaId) {
           this.indexer.addComment(body.mediaId, {
-            body: body?.rawNote || text,
+            body: body?.rawNote ?? text,
             videoTimeSec: body?.videoTimeSec ?? null,
+            attachments: Array.isArray(body?.attachments) ? body.attachments : [],
             status: 'sent',
           });
         }
@@ -741,6 +743,124 @@ export class ZeroGravityServer {
       return;
     }
 
+    // Upload an image or file attachment for comments / thread messages
+    if (pathname === '/api/uploads' && req.method === 'POST') {
+      const body = await readJsonBody(req, 30 * 1024 * 1024);
+      const rawB64 = String(body?.dataBase64 || '').trim();
+      if (!rawB64) {
+        sendJson(res, 400, { error: 'Attachment data is required' });
+        return;
+      }
+      const cleanB64 = rawB64.includes(',') ? rawB64.slice(rawB64.indexOf(',') + 1) : rawB64;
+      const buf = Buffer.from(cleanB64, 'base64');
+      if (!buf.length || buf.length > 20 * 1024 * 1024) {
+        sendJson(res, 400, { error: 'Attachment must be between 1 byte and 20 MB' });
+        return;
+      }
+      const mime = String(body?.mime || 'application/octet-stream').trim().toLowerCase();
+      const MIME_EXT = {
+        'image/png': '.png',
+        'image/jpeg': '.jpg',
+        'image/webp': '.webp',
+        'image/gif': '.gif',
+        'image/svg+xml': '.svg',
+        'image/avif': '.avif',
+        'video/mp4': '.mp4',
+        'video/webm': '.webm',
+        'video/quicktime': '.mov',
+        'audio/mpeg': '.mp3',
+        'audio/wav': '.wav',
+        'audio/ogg': '.ogg',
+        'audio/mp4': '.m4a',
+        'application/pdf': '.pdf',
+        'text/plain': '.txt',
+        'text/markdown': '.md',
+        'application/json': '.json',
+      };
+      const origName = path.basename(String(body?.filename || '').trim() || 'attachment');
+      let ext = path.extname(origName).toLowerCase();
+      if (!ext || ext.length > 10) ext = MIME_EXT[mime] || '';
+      const baseRaw = (ext && origName.toLowerCase().endsWith(ext)
+        ? origName.slice(0, -ext.length)
+        : origName
+      )
+        .replace(/[^a-zA-Z0-9._-]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 64) || 'file';
+      const displayName = `${baseRaw}${ext}`;
+      const stamp = `${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+      const safeName = `zg_${stamp}_${displayName}`;
+
+      const convIdRaw = String(body?.conversationId || '').trim();
+      const validConv =
+        /^[a-zA-Z0-9-]+$/.test(convIdRaw) && fs.existsSync(path.join(BRAIN_DIR, convIdRaw));
+      const scope = validConv ? convIdRaw : '_local';
+      const destDir = validConv
+        ? path.join(BRAIN_DIR, convIdRaw, '.user_uploaded')
+        : path.join(DATA_DIR, 'uploads');
+      fs.mkdirSync(destDir, { recursive: true });
+      const absPath = path.join(destDir, safeName);
+      fs.writeFileSync(absPath, buf);
+
+      const urlPath = `/api/uploads/${encodeURIComponent(scope)}/${encodeURIComponent(safeName)}`;
+      sendJson(res, 201, {
+        ok: true,
+        filename: displayName,
+        safeName,
+        mime,
+        sizeBytes: buf.length,
+        absPath,
+        isImage: mime.startsWith('image/'),
+        url: urlPath,
+      });
+      return;
+    }
+
+    // Serve uploaded attachments for comment/composer previews
+    const uploadGetMatch = /^\/api\/uploads\/([a-zA-Z0-9_-]+)\/([^/]+)$/.exec(pathname);
+    if (uploadGetMatch && (req.method === 'GET' || req.method === 'HEAD')) {
+      const scope = uploadGetMatch[1];
+      const safeName = decodeURIComponent(uploadGetMatch[2]);
+      if (!safeName || safeName.includes('..') || safeName.includes('/') || safeName.includes('\\')) {
+        res.writeHead(400);
+        res.end('Invalid filename');
+        return;
+      }
+      const baseDir =
+        scope === '_local'
+          ? path.join(DATA_DIR, 'uploads')
+          : path.join(BRAIN_DIR, scope, '.user_uploaded');
+      const fullPath = path.resolve(baseDir, safeName);
+      if (!fullPath.startsWith(path.resolve(baseDir) + path.sep) || !fs.existsSync(fullPath)) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      const EXT_MIME = {
+        '.png': 'image/png',
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.webp': 'image/webp',
+        '.gif': 'image/gif',
+        '.svg': 'image/svg+xml',
+        '.avif': 'image/avif',
+        '.mp4': 'video/mp4',
+        '.webm': 'video/webm',
+        '.mov': 'video/quicktime',
+        '.mp3': 'audio/mpeg',
+        '.wav': 'audio/wav',
+        '.pdf': 'application/pdf',
+        '.txt': 'text/plain; charset=utf-8',
+        '.md': 'text/markdown; charset=utf-8',
+        '.json': 'application/json; charset=utf-8',
+      };
+      const ext = path.extname(fullPath).toLowerCase();
+      streamFileWithRange(req, res, fullPath, EXT_MIME[ext] || 'application/octet-stream', {
+        immutable: true,
+      });
+      return;
+    }
+
     // Comments on a media item
     const commentsMatch = /^\/api\/media\/([a-f0-9]+)\/comments$/.exec(pathname);
     if (commentsMatch) {
@@ -756,6 +876,7 @@ export class ZeroGravityServer {
           videoTimeSec: body?.videoTimeSec ?? null,
           pinX: body?.pinX ?? null,
           pinY: body?.pinY ?? null,
+          attachments: Array.isArray(body?.attachments) ? body.attachments : [],
           status: body?.status || 'open',
         });
         if (!created) {
