@@ -224,8 +224,8 @@ function summarizeNote(raw, maxLen = 210) {
   return picked;
 }
 
-function loadCachedTurns(rootConversationId) {
-  if (!rootConversationId) return [];
+function loadCachedTranscript(rootConversationId) {
+  if (!rootConversationId) return { turns: [], steps: [] };
   const transcriptPath = path.join(
     BRAIN_DIR,
     rootConversationId,
@@ -239,15 +239,16 @@ function loadCachedTurns(rootConversationId) {
     stat = fs.statSync(transcriptPath);
   } catch {
     NOTE_CACHE.delete(rootConversationId);
-    return [];
+    return { turns: [], steps: [] };
   }
 
   const cached = NOTE_CACHE.get(rootConversationId);
   if (cached && cached.mtimeMs === stat.mtimeMs) {
-    return cached.turns;
+    return cached;
   }
 
   const turns = [];
+  const steps = [];
   try {
     const raw = fs.readFileSync(transcriptPath, 'utf8');
     for (const line of raw.split('\n')) {
@@ -266,20 +267,59 @@ function loadCachedTurns(rootConversationId) {
         }
       } else if (step.type === 'PLANNER_RESPONSE') {
         const text = typeof step.content === 'string' ? step.content.trim() : '';
+        const thinking = typeof step.thinking === 'string' ? step.thinking.trim().slice(0, 700) : '';
         const calls = Array.isArray(step.tool_calls) ? step.tool_calls : [];
-        const askedQuestion = calls.some((tc) => {
+        let askedQuestion = false;
+        let focus = '';
+        let toolSummary = '';
+        let activeStep = '';
+        const readNames = [];
+
+        for (const tc of calls) {
           const name = String(tc?.name || tc?.function?.name || '').toLowerCase();
-          if (name.includes('ask_question') || name.includes('ask_custom_permission')) return true;
-          if (name.includes('write_file') || name.includes('edit_file')) {
-            const argsStr = typeof tc?.arguments === 'string' ? tc.arguments : JSON.stringify(tc?.arguments || '');
-            if (argsStr.includes('"RequestFeedback":true') || argsStr.includes('"RequestFeedback": true')) {
-              return true;
+          let args = tc?.arguments || tc?.args || null;
+          if (typeof args === 'string') {
+            try {
+              args = JSON.parse(args);
+            } catch {
+              args = null;
             }
           }
-          return false;
-        });
+          if (name.includes('ask_question') || name.includes('ask_custom_permission')) {
+            askedQuestion = true;
+          }
+          if ((name.includes('write_file') || name.includes('edit_file')) && args?.ArtifactMetadata?.RequestFeedback) {
+            askedQuestion = true;
+          }
+          if (name === 'update_focus' && typeof args?.focus === 'string' && args.focus.trim()) {
+            focus = args.focus.trim();
+          }
+          if (name === 'run_command' && typeof args?.toolSummary === 'string' && args.toolSummary.trim()) {
+            toolSummary = args.toolSummary.trim();
+          }
+          if (name === 'update_steps' && Array.isArray(args?.steps)) {
+            const cur = args.steps.find((s) => s?.status === 'in_progress' && s?.title);
+            if (cur?.title) activeStep = String(cur.title).trim();
+          }
+          if (name === 'read_file' && typeof args?.Path === 'string' && args.Path) {
+            readNames.push(path.basename(args.Path));
+          }
+        }
+
         if (text || askedQuestion) {
           turns.push({ role: 'assistant', ts, raw: text, askedQuestion, toolCount: calls.length });
+        }
+        if (text || thinking || focus || toolSummary || activeStep || readNames.length > 0) {
+          steps.push({
+            stepIndex: Number(step.step_index) || 0,
+            ts,
+            content: text,
+            thinking,
+            focus,
+            toolSummary,
+            activeStep,
+            readNames,
+          });
         }
       }
     }
@@ -291,45 +331,117 @@ function loadCachedTurns(rootConversationId) {
     const firstKey = NOTE_CACHE.keys().next().value;
     if (firstKey) NOTE_CACHE.delete(firstKey);
   }
-  NOTE_CACHE.set(rootConversationId, { mtimeMs: stat.mtimeMs, turns });
-  return turns;
+  const entry = { mtimeMs: stat.mtimeMs, turns, steps };
+  NOTE_CACHE.set(rootConversationId, entry);
+  return entry;
+}
+
+function loadCachedTurns(rootConversationId) {
+  return loadCachedTranscript(rootConversationId).turns;
+}
+
+function formatReadableFilenames(items) {
+  const generic = /^(step_\d+_media_\d+|final_step_\d+|step_\d+|image|screenshot|media_\d+)\./i;
+  const names = (items || [])
+    .map((i) => String(i.filename || '').trim())
+    .filter((fn) => fn && !generic.test(fn))
+    .map((fn) =>
+      fn
+        .replace(/\.[^.]+$/, '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    )
+    .filter((s) => s.length >= 4);
+  if (names.length === 0) return '';
+  const unique = Array.from(new Set(names));
+  const head = unique.slice(0, 3).join(' · ');
+  return unique.length > 3 ? `${head} (+${unique.length - 3} more)` : head;
 }
 
 /**
- * Extracts a concise, human-readable context note for a feed post from its
- * conversation transcript:
- *   1. Exact bullet/line in an assistant reply mentioning any item's filename
- *   2. Nearest assistant reply right after/around the media timestamp
- *   3. Nearest preceding user prompt (or threadPreview) if agent hasn't replied yet
+ * Extracts a concise, per-post context note from its conversation transcript:
+ *   1. Exact reaction (`content` or `thinking`) immediately following `step_<N>_media_*`
+ *   2. Exact line in assistant `content` or `thinking` mentioning a descriptive filename
+ *   3. Nearest `PLANNER_RESPONSE` around the media timestamp (`content` -> `thinking` -> `toolSummary`/`focus`)
+ *   4. Readable filenames or non-duplicate fallback (avoids repeating the same prompt across posts)
  */
-export function extractPostNote(rootConversationId, items, threadTitle = '', threadPreview = '') {
-  const turns = loadCachedTurns(rootConversationId);
+export function extractPostNote(
+  rootConversationId,
+  items,
+  threadTitle = '',
+  threadPreview = '',
+  { avoidNotes = null } = {},
+) {
+  const { turns, steps } = loadCachedTranscript(rootConversationId);
   const head = items?.[0];
   const refMs = head?.mtimeMs || 0;
-  const filenames = (items || [])
+  const genericRe = /^(step_\d+_media_\d+|final_step_\d+|step_\d+)\./i;
+  const descriptiveFilenames = (items || [])
     .map((i) => String(i.filename || '').toLowerCase())
-    .filter((f) => f.length >= 4);
+    .filter((f) => f.length >= 4 && !genericRe.test(f));
 
   const normalizeCompare = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const titleNorm = normalizeCompare(threadTitle);
-  const accept = (candidate) => {
+  const accept = (candidate, { allowDuplicate = false } = {}) => {
     const s = String(candidate || '').trim();
-    if (s.length < 12) return '';
+    if (s.length < 10) return '';
     const norm = normalizeCompare(s);
     if (!norm || norm === titleNorm) return '';
+    if (!allowDuplicate && avoidNotes && avoidNotes.has(norm)) return '';
     return s;
   };
 
-  if (turns.length > 0) {
-    // 1. Look for a specific line in an assistant turn that mentions one of the media filenames
-    if (filenames.length > 0) {
-      for (let i = turns.length - 1; i >= 0; i -= 1) {
-        const turn = turns[i];
-        if (turn.role !== 'assistant') continue;
-        const lower = turn.raw.toLowerCase();
-        const hitName = filenames.find((fn) => lower.includes(fn));
+  // 1. For Step Media (`step_<N>_media_*.jpg`), find the exact step reaction right after N
+  const stepNums = (items || [])
+    .map((i) => /^step_(\d+)_media_/i.exec(String(i.filename || '')))
+    .filter(Boolean)
+    .map((m) => Number(m[1]));
+
+  if (stepNums.length > 0 && steps.length > 0) {
+    const maxStep = Math.max(...stepNums);
+    const minStep = Math.min(...stepNums);
+    // Reaction right after the agent inspected these images
+    const afterStep = steps.find((s) => s.stepIndex > maxStep && s.stepIndex <= maxStep + 8);
+    if (afterStep) {
+      const fromContent = accept(summarizeNote(afterStep.content, 210));
+      if (fromContent) return fromContent;
+      const fromThinking = accept(summarizeNote(afterStep.thinking, 210));
+      if (fromThinking) return fromThinking;
+      const fromMeta = accept(afterStep.focus || afterStep.toolSummary || afterStep.activeStep);
+      if (fromMeta) return fromMeta;
+    }
+    // If the agent is still thinking on this exact batch, check the step that invoked read_file
+    for (let i = steps.length - 1; i >= 0; i -= 1) {
+      const s = steps[i];
+      if (s.stepIndex < minStep && s.stepIndex >= minStep - 4) {
+        if (s.readNames.length > 0) {
+          const cleanReads = s.readNames
+            .slice(0, 3)
+            .map((n) => n.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim())
+            .filter(Boolean);
+          if (cleanReads.length > 0) {
+            const label = accept(`Inspecting ${cleanReads.join(', ')}${s.readNames.length > 3 ? ` (+${s.readNames.length - 3})` : ''}`);
+            if (label) return label;
+          }
+        }
+        const fromPreThink = accept(summarizeNote(s.thinking, 210));
+        if (fromPreThink) return fromPreThink;
+        break;
+      }
+    }
+  }
+
+  // 2. Exact line in assistant `content` or `thinking` mentioning any descriptive filename
+  if (descriptiveFilenames.length > 0 && steps.length > 0) {
+    for (let i = steps.length - 1; i >= 0; i -= 1) {
+      const st = steps[i];
+      for (const field of [st.content, st.thinking]) {
+        if (!field) continue;
+        const lower = field.toLowerCase();
+        const hitName = descriptiveFilenames.find((fn) => lower.includes(fn));
         if (!hitName) continue;
-        const matchingLine = turn.raw
+        const matchingLine = field
           .split('\n')
           .map((l) => l.trim())
           .find((l) => l.toLowerCase().includes(hitName));
@@ -337,52 +449,83 @@ export function extractPostNote(rootConversationId, items, threadTitle = '', thr
           const clean = accept(summarizeNote(matchingLine, 210));
           if (clean) return clean;
         }
-        const cleanTurn = accept(summarizeNote(turn.raw, 210));
+        const cleanTurn = accept(summarizeNote(field, 210));
         if (cleanTurn) return cleanTurn;
       }
     }
+  }
 
-    // 2. Nearest assistant reply right after (within 4 min) or just before (within 30s) the media
-    if (refMs > 0) {
-      let bestAssistant = null;
-      let bestDelta = Infinity;
-      for (const turn of turns) {
-        if (turn.role !== 'assistant' || !turn.ts) continue;
-        const delta = turn.ts - refMs;
-        if (delta >= -30000 && delta <= 240000) {
-          const score = delta >= 0 ? delta : Math.abs(delta) * 2;
-          if (score < bestDelta) {
-            bestDelta = score;
-            bestAssistant = turn;
-          }
+  // 3. Nearest PLANNER_RESPONSE around refMs: visible content -> live thinking -> toolSummary/focus
+  if (refMs > 0 && steps.length > 0) {
+    let bestContent = null;
+    let bestContentScore = Infinity;
+    let bestThinking = null;
+    let bestThinkingScore = Infinity;
+    let bestMeta = null;
+    let bestMetaScore = Infinity;
+
+    for (const st of steps) {
+      if (!st.ts) continue;
+      const delta = st.ts - refMs;
+      if (st.content && delta >= -25000 && delta <= 180000) {
+        const score = delta >= 0 ? delta : Math.abs(delta) * 2;
+        if (score < bestContentScore) {
+          bestContentScore = score;
+          bestContent = st;
         }
       }
-      if (bestAssistant) {
-        const clean = accept(summarizeNote(bestAssistant.raw, 210));
-        if (clean) return clean;
-      }
-
-      // 3. Nearest preceding user prompt (within 15 min) while agent is still running
-      let bestUser = null;
-      for (let i = turns.length - 1; i >= 0; i -= 1) {
-        const turn = turns[i];
-        if (turn.role === 'user' && turn.ts && turn.ts <= refMs + 15000 && refMs - turn.ts <= 900000) {
-          bestUser = turn;
-          break;
+      if (st.thinking && delta >= -15000 && delta <= 120000) {
+        const score = delta >= 0 ? delta : Math.abs(delta) * 2;
+        if (score < bestThinkingScore) {
+          bestThinkingScore = score;
+          bestThinking = st;
         }
       }
-      if (bestUser) {
-        const clean = accept(summarizeNote(bestUser.raw, 190));
-        if (clean) return clean;
+      const metaText = st.toolSummary || st.focus || st.activeStep;
+      if (metaText && delta >= -45000 && delta <= 60000) {
+        const score = Math.abs(delta);
+        if (score < bestMetaScore) {
+          bestMetaScore = score;
+          bestMeta = { text: metaText, st };
+        }
       }
     }
 
-    // Fallback: latest assistant turn in the thread
+    if (bestContent) {
+      const clean = accept(summarizeNote(bestContent.content, 210));
+      if (clean) return clean;
+    }
+    if (bestThinking) {
+      const clean = accept(summarizeNote(bestThinking.thinking, 210));
+      if (clean) return clean;
+    }
+    if (bestMeta) {
+      const countSuffix = items && items.length > 1 ? ` · ${items.length} items` : '';
+      const clean = accept(`${bestMeta.text}${countSuffix}`);
+      if (clean) return clean;
+    }
+  }
+
+  // 4. Descriptive filenames summary (avoids repeating the same prompt on every burst)
+  const readableNames = accept(formatReadableFilenames(items));
+  if (readableNames) return readableNames;
+
+  // 5. Non-duplicate fallback: nearest user prompt or latest assistant turn
+  if (refMs > 0 && turns.length > 0) {
     for (let i = turns.length - 1; i >= 0; i -= 1) {
-      if (turns[i].role === 'assistant') {
-        const clean = accept(summarizeNote(turns[i].raw, 210));
+      const turn = turns[i];
+      if (turn.role === 'user' && turn.ts && turn.ts <= refMs + 15000 && refMs - turn.ts <= 900000) {
+        const clean = accept(summarizeNote(turn.raw, 190));
         if (clean) return clean;
+        break;
       }
+    }
+  }
+
+  for (let i = turns.length - 1; i >= 0; i -= 1) {
+    if (turns[i].role === 'assistant') {
+      const clean = accept(summarizeNote(turns[i].raw, 210));
+      if (clean) return clean;
     }
   }
 

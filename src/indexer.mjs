@@ -995,9 +995,20 @@ export class MediaIndexer extends EventEmitter {
     const lastPost = posts[posts.length - 1];
     const lastItem = lastPost?.items[lastPost.items.length - 1];
 
-    // Enrich each returned post with a concise contextual note from its conversation transcript
+    // Enrich each returned post with a concise, non-duplicate contextual note from its transcript
+    const usedNotesByThread = new Map();
     for (const post of posts) {
-      post.note = extractPostNote(post.rootConversationId, post.items, post.threadTitle, post.threadPreview);
+      let seen = usedNotesByThread.get(post.rootConversationId);
+      if (!seen) {
+        seen = new Set();
+        usedNotesByThread.set(post.rootConversationId, seen);
+      }
+      post.note = extractPostNote(post.rootConversationId, post.items, post.threadTitle, post.threadPreview, {
+        avoidNotes: seen,
+      });
+      if (post.note) {
+        seen.add(post.note.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim());
+      }
     }
 
     // Interleave non-media completed / needs-input status cards chronologically in the main feed
