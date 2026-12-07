@@ -1208,21 +1208,18 @@ export function mountZeroGravity(rootEl, options = {}) {
         ${items
           .map((it) => {
             const cls = it.statusKind === 'needs_input' ? 'is-needs-input' : 'is-completed';
-            const badgeText = it.statusKind === 'needs_input' ? 'Needs input' : 'Completed';
+            const badgeText = it.statusKind === 'needs_input' ? 'Waiting' : 'Done';
             const hasIcon = Boolean(projectIconUrl(it.projectName));
             return `
               <div class="zg-att-card ${cls}" role="button" tabindex="0" data-att-open="${escapeHtml(it.rootConversationId)}">
-                <button type="button" class="zg-att-dismiss" data-att-dismiss="${escapeHtml(it.rootConversationId)}" aria-label="Dismiss" title="Dismiss">×</button>
                 <div class="zg-att-card-top">
-                  <span class="zg-avatar ${hasIcon ? 'has-icon' : ''}" style="inline-size:26px;block-size:26px;font-size:0.65rem;background:${avatarColor(it.projectName)}">${renderAvatarInner(it.projectName)}</span>
-                  <div class="zg-att-card-meta">
-                    <div class="zg-att-card-proj">
-                      <span>${escapeHtml(it.projectName)}</span>
-                      <span class="zg-att-card-time">· ${badgeText} · ${formatRelTime(it.updatedAt)}</span>
-                    </div>
-                    <div class="zg-att-card-title">${escapeHtml(it.threadTitle)}</div>
-                  </div>
+                  <span class="zg-avatar ${hasIcon ? 'has-icon' : ''}" style="inline-size:22px;block-size:22px;font-size:0.62rem;background:${avatarColor(it.projectName)}">${renderAvatarInner(it.projectName)}</span>
+                  <span class="zg-att-card-proj">${escapeHtml(it.projectName)}</span>
+                  <span class="zg-att-card-time">${formatRelTime(it.updatedAt)}</span>
+                  <span class="zg-att-badge ${cls}"><span class="zg-att-dot"></span>${badgeText}</span>
+                  <button type="button" class="zg-att-dismiss" data-att-dismiss="${escapeHtml(it.rootConversationId)}" aria-label="Dismiss" title="Dismiss">×</button>
                 </div>
+                <div class="zg-att-card-title">${escapeHtml(it.threadTitle)}</div>
                 <div class="zg-att-card-summary">${escapeHtml(it.summary)}</div>
               </div>
             `;

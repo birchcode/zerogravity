@@ -442,7 +442,7 @@ export class ZeroGravityServer {
       const convId = seenMatch[1];
       const body = await readJsonBody(req);
       this.indexer.markThreadSeen(convId, { dismiss: Boolean(body?.dismiss) });
-      this.broadcastSse('attention', { rootConversationId: convId, ts: Date.now() });
+      this.broadcast('attention', { rootConversationId: convId, ts: Date.now() });
       sendJson(res, 200, { ok: true });
       return;
     }
@@ -461,7 +461,7 @@ export class ZeroGravityServer {
         project: body?.project || 'all',
         dismiss: Boolean(body?.dismiss),
       });
-      this.broadcastSse('attention', { cleared, ts: Date.now() });
+      this.broadcast('attention', { cleared, ts: Date.now() });
       sendJson(res, 200, { ok: true, cleared });
       return;
     }
